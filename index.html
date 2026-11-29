@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1F6F6A">
+<title>Quotation Kabinet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: workshop order book. Form on the left, a paper quotation on the right (stacked on phone), sticky total bar at the bottom. */
+:root {
+  --bg: #F3EDE3; --surface: #FFFDF9; --sunk: #EBE3D6; --ink: #1E2320; --muted: #5E625C; --line: #DED4C4;
+  --teal: #1F6F6A; --teal-soft: #D5E8E5; --wood: #A8703F; --wood-soft: #EBD9C4; --danger: #B2432F; --ok: #2E7D4F; --warn: #A66A0F;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171A18; --surface: #212523; --sunk: #2A2F2C; --ink: #ECE7DE; --muted: #A4A79F; --line: #383D39;
+  --teal: #5CB8AF; --teal-soft: #1E3A37; --wood: #D69A63; --wood-soft: #3B2E22; --danger: #E2735E; --ok: #6CC08E; --warn: #E0A64B; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171A18; --surface: #212523; --sunk: #2A2F2C; --ink: #ECE7DE; --muted: #A4A79F; --line: #383D39;
+  --teal: #5CB8AF; --teal-soft: #1E3A37; --wood: #D69A63; --wood-soft: #3B2E22; --danger: #E2735E; --ok: #6CC08E; --warn: #E0A64B; color-scheme: dark }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 120px; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.brand h1 { font: 800 30px/1 var(--display); margin: 0; letter-spacing: .01em; }
+.brand span { color: var(--muted); font-size: 13px; }
+nav.tabs { display: flex; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 12px; }
+nav.tabs button { border: 0; background: transparent; color: var(--muted); font: 600 14px var(--body); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+nav.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 22px; align-items: start; }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-width: 0; }
+.stack { display: grid; gap: 16px; }
+h2 { font: 700 21px/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+h2 small { font: 500 13px var(--body); text-transform: none; letter-spacing: 0; color: var(--muted); }
+h3 { font: 700 15px var(--body); margin: 6px 0 0; }
+label.f { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0; }
+label.f .opt { font-weight: 400; }
+input, select, textarea { font: 500 15px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 84px; line-height: 1.4; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.accs { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.acc input { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--teal); }
+input.need { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--bg)); }
+.row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.row.sel { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+.item { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--bg); }
+.item-head { display: flex; gap: 8px; align-items: end; }
+.item-head label { flex: 1; }
+.item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.item-foot b { font: 700 20px var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.hint { color: var(--warn); font-weight: 600; }
+.x { border: 1px solid var(--line); background: var(--surface); color: var(--muted); width: 42px; height: 42px; border-radius: 10px; font-size: 20px; line-height: 1; cursor: pointer; flex: none; }
+.x:hover { color: var(--danger); border-color: var(--danger); }
+.extra { display: grid; grid-template-columns: minmax(0, 1fr) 96px 42px; gap: 8px; align-items: end; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 14px var(--body); padding: 10px 14px; border-radius: 10px; cursor: pointer; text-decoration: none; min-height: 44px; }
+.btn:hover { border-color: var(--teal); }
+.btn.add { border-style: dashed; color: var(--teal); width: 100%; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn.wa { background: #1F8A4C; border-color: #1F8A4C; color: #fff; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; background: var(--sunk); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: transparent; font: 600 13px var(--body); color: var(--muted); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--body); padding: 4px 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st-Draft { color: var(--muted); } .st-Dihantar { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.st-Deal { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); } .st-Takjadi { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.chip.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.chip.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.dirty { color: var(--warn); font-size: 12.5px; font-weight: 600; }
+/* paper preview */
+.paper-wrap { position: sticky; top: 14px; min-width: 0; }
+.paper { background: #FFFFFF; color: #1E2320; border-radius: 6px; box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 20px 40px -24px rgba(40,30,20,.45); font-size: 11.5px; line-height: 1.4; overflow: hidden; }
+.paper .ph { background: #FFFFFF; padding: 18px 0 12px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid #CBD0D6; margin: 0 20px; }
+.paper .biz { font: 700 18px/1.1 var(--body); color: #111827; overflow-wrap: anywhere; }
+.paper .meta { color: #4B5563; font-size: 10.5px; margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.paper .qt b { font: 700 18px/1 var(--body); color: #111827; letter-spacing: .02em; }
+.paper .to { display: flex; justify-content: space-between; gap: 10px; }
+.paper .kv { text-align: right; white-space: nowrap; }
+.paper .sig { min-height: 44px; display: flex; justify-content: flex-end; align-items: center; margin: 4px 0; }
+.paper .sig img { max-height: 48px; max-width: 150px; }
+.signbox { min-height: 90px; border: 1px dashed var(--line); border-radius: 12px; background: #FFFFFF; display: grid; place-items: center; color: #8A8D86; font-size: 13px; padding: 10px; }
+.signbox img { max-height: 110px; max-width: 100%; }
+.paper .pb { padding: 16px 20px 20px; display: grid; gap: 12px; }
+.paper table { width: 100%; border-collapse: collapse; }
+.paper th { background: #F1F3F5; color: #111827; border-top: 1px solid #4B5563; border-bottom: 1px solid #4B5563; text-align: left; font-size: 9.5px; letter-spacing: .06em; padding: 6px 8px; }
+.paper th:last-child, .paper td:last-child { text-align: right; white-space: nowrap; }
+.paper td { border-bottom: 1px solid #E5DDD0; padding: 7px 8px; vertical-align: top; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.paper td .t { font-weight: 700; } .paper td .s { color: #5E625C; font-size: 10.5px; }
+.paper .tot { margin-left: auto; width: 62%; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.paper .tot div { display: flex; justify-content: space-between; }
+.paper .tot .big { background: #F1F3F5; color: #111827; border-top: 1px solid #4B5563; border-bottom: 1px solid #4B5563; padding: 7px 9px; border-radius: 4px; font-weight: 700; font-size: 13px; margin-top: 3px; }
+.paper .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.paper .empty { color: #8A8D86; font-style: italic; }
+.wm { color: var(--muted); font-size: 12.5px; margin-top: 8px; text-align: center; }
+/* bottom bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.bar .in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bar .sum { flex: 1; min-width: 140px; }
+.bar .sum small { display: block; color: var(--muted); font-size: 12px; }
+.bar .sum b { font: 800 26px/1 var(--display); font-variant-numeric: tabular-nums; }
+/* records */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
+.stat small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.stat b { display: block; font: 800 26px/1.1 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rec { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.rec:last-child { border-bottom: 0; }
+.rec .no { font: 700 13px var(--body); color: var(--teal); }
+.rec .nm { font-weight: 600; overflow-wrap: anywhere; }
+.rec .sub { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.rec .amt { font: 800 22px var(--display); text-align: right; font-variant-numeric: tabular-nums; }
+.rec .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rec .acts select { width: auto; padding: 7px 9px; font-size: 13px; }
+.rec .acts .btn { padding: 7px 12px; font-size: 13px; min-height: 38px; }
+.btn.danger { color: var(--danger); }
+.btn.danger.confirm { background: var(--danger); border-color: var(--danger); color: #fff; }
+.note { background: var(--wood-soft); color: var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin: 0; }
+.note.teal { background: var(--teal-soft); }
+.note.bad { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
+.muted { color: var(--muted); font-size: 13px; margin: 0; }
+.steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.steps .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; background: var(--sunk); color: var(--muted); }
+.steps .dot.done { background: var(--ok); color: #fff; }
+.prices { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* item card + panel tambah item */
+.it-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.it-title small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.it-title b { font: 700 19px/1.15 var(--display); letter-spacing: .02em; overflow-wrap: anywhere; }
+.item-head { align-items: center; }
+.opt-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.opt-l { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.fhs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fh { display: grid; gap: 2px; text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 10px 12px; cursor: pointer; font: 500 13px var(--body); min-width: 0; }
+.fh b { font: 700 16px var(--body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fh[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); }
+.fh[aria-pressed="true"] span::before { content: "✓ "; color: var(--teal); font-weight: 700; }
+.sheet { position: fixed; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(20, 18, 15, .45); }
+.sheet-in { position: relative; width: 100%; max-width: 560px; max-height: 82vh; overflow: auto; background: var(--surface); border-radius: 18px 18px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+@media (min-width: 700px) { .sheet { align-items: center; } .sheet-in { border-radius: 18px; } }
+.sh-head { display: flex; align-items: center; gap: 10px; }
+.sh-head b { flex: 1; min-width: 0; font: 700 20px/1.15 var(--display); letter-spacing: .02em; overflow-wrap: anywhere; }
+.picks { display: grid; gap: 8px; }
+.pick { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 12px 16px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; font: 600 16px var(--body); text-align: left; cursor: pointer; }
+.pick:hover { border-color: var(--teal); }
+.pick small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.pick .chev { color: var(--muted); font-size: 22px; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) { .sheet:not([hidden]) .sheet-in { animation: sh .18s ease-out; } @keyframes sh { from { transform: translateY(24px); opacity: .6; } } }
+.it-sub { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.rrow { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--bg); display: grid; gap: 10px; }
+.rfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rfoot .btn { min-height: 38px; padding: 7px 12px; font-size: 13px; }
+.ptab { display: grid; gap: 12px; }
+.pg { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); display: grid; gap: 6px; }
+.pg-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pg-h select { width: auto; padding: 7px 9px; font-size: 13.5px; }
+.pr { display: grid; grid-template-columns: minmax(0, 1fr) 92px 92px; gap: 8px; align-items: center; font-size: 13.5px; }
+.pr > span:first-child { overflow-wrap: anywhere; }
+.pr input { padding: 8px 9px; }
+.pr.ph { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.pr .na { color: var(--muted); font-size: 12px; text-align: center; }
+.crow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 100px 42px; gap: 8px; align-items: end; }
+@media (max-width: 560px) { .crow { grid-template-columns: minmax(0, 1fr) 100px 42px; } .crow label:first-child { grid-column: 1 / -1; } .pr { grid-template-columns: minmax(0, 1fr) 78px 78px; } }
+.payrow { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 8px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 9; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: up .2s ease-out; } @keyframes up { from { opacity: 0; transform: translate(-50%, 8px); } } }
+/* activation gate */
+.gate { max-width: 520px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-left, 0px)) 48px; display: grid; gap: 16px; }
+.gate h1 { font: 800 34px/1 var(--display); margin: 0; }
+.gate details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.gate summary { font-weight: 600; cursor: pointer; }
+.gate ol { padding-left: 18px; margin: 10px 0 0; display: grid; gap: 6px; font-size: 13.5px; }
+.code-in { font: 700 18px var(--body); letter-spacing: .06em; text-transform: uppercase; }
+.wz-steps { display: flex; gap: 6px; }
+.wz-steps span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.wz-steps span.on { background: var(--teal, #0f766e); }
+.wz-list { display: grid; gap: 8px; }
+.wz-item { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.wz-item span { min-width: 0; overflow-wrap: anywhere; }
+.wz-skip { background: none; border: 0; color: var(--muted, #64748b); text-decoration: underline; font: inherit; font-size: 14px; padding: 8px; cursor: pointer; justify-self: center; }
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate" hidden></div>
+<div id="wiz" class="gate" hidden></div>
+
+<div id="app" hidden>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Quotation Kabinet</h1><span id="lic-chip"></span></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-q" aria-selected="true" data-tab="q">Quotation</button>
+      <button role="tab" id="tab-r" aria-selected="false" data-tab="r">Rekod</button>
+      <button role="tab" id="tab-s" aria-selected="false" data-tab="s">Tetapan</button>
+    </nav>
+  </header>
+
+  <div id="banner"></div>
+
+  <main id="view-q" class="grid">
+    <div class="stack" id="editor"></div>
+    <aside class="paper-wrap"><div class="paper" id="paper"></div><p class="wm">Pratonton. PDF sebenar ikut susun atur yang sama.</p></aside>
+  </main>
+
+  <main id="view-r" hidden>
+    <div class="stats" id="stats"></div>
+    <section class="panel"><h2>Semua quotation <small id="rec-count"></small></h2><div id="records"></div></section>
+  </main>
+
+  <main id="view-s" hidden>
+    <div class="stack" id="settings"></div>
+  </main>
+</div>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="sum"><small>Jumlah quotation</small><b id="bar-total">RM 0.00</b></div>
+    <span class="dirty" id="dirty" hidden>Belum disimpan</span>
+    <button class="btn" id="btn-new" data-act="new">Baru</button>
+    <button class="btn" id="btn-save" data-act="save">Simpan</button>
+    <button class="btn primary" id="btn-pdf" data-act="pdf">Download PDF</button>
+  </div>
+</div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sheet-bg" data-act="sheet-close"></div><div class="sheet-in" id="sheet-in" role="dialog" aria-modal="true" aria-label="Tambah item"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+// ===================================================================
+// Quotation Kabinet: versi pilot (offline). Semua data disimpan dalam
+// browser peranti pengguna (localStorage). Tiada server.
+// ===================================================================
+const OWNER_WA = '60102791668';           // WhatsApp pemilik app (feedback, minta kod)
+const LIC_SECRET = 'tk-pilot-v1-8d3f61c2a94e';  // mesti sama dengan halaman admin
+const STORE = 'qk-pilot-v1';
+
+// ---------- sha256 (ringkas, untuk semak kod aktivasi tanpa internet) ----------
+function sha256(ascii) {
+  const rr = (v, a) => (v >>> a) | (v << (32 - a));
+  const maxWord = 2 ** 32; let result = ''; const words = []; const bitLen = ascii.length * 8;
+  let hash = [], k = [], pc = 0; const comp = {};
+  for (let c = 2; pc < 64; c++) { if (!comp[c]) { for (let i = 0; i < 313; i += c) comp[i] = c; hash[pc] = (c ** .5 * maxWord) | 0; k[pc++] = (c ** (1 / 3) * maxWord) | 0; } }
+  ascii += '\x80'; while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) { const j = ascii.charCodeAt(i); if (j >> 8) return ''; words[i >> 2] |= j << ((3 - i) % 4) * 8; }
+  words[words.length] = (bitLen / maxWord) | 0; words[words.length] = bitLen;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), old = hash; hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) { const b = (hash[i] >> (j * 8)) & 255; result += (b < 16 ? '0' : '') + b.toString(16); }
+  return result;
+}
+
+// ---------- lesen / kod aktivasi ----------
+// Format kod: NAMA-YYMMDD-TANDATANGAN  (cth. AMIR-261228-7F3K92QD). YYMMDD = tarikh tamat.
+function parseCode(raw) {
+  const code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  const parts = code.split('-'); if (parts.length < 3) return null;
+  const sig = parts.pop(), exp = parts.pop(), name = parts.join('-');
+  if (!/^[A-Z0-9-]{2,24}$/.test(name) || !/^\d{6}$/.test(exp) || !/^[0-9A-F]{8}$/.test(sig)) return null;
+  if (sha256(LIC_SECRET + '|' + name + '|' + exp).slice(0, 8).toUpperCase() !== sig) return null;
+  const end = new Date(2000 + +exp.slice(0, 2), +exp.slice(2, 4) - 1, +exp.slice(4, 6), 23, 59, 59);
+  if (isNaN(end)) return null;
+  return { code, name, end };
+}
+function licState() {
+  const p = parseCode(data.license?.code); if (!p) return { ok: false };
+  const ms = p.end - Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const e0 = new Date(p.end); e0.setHours(0, 0, 0, 0); const daysLeft = Math.round((e0 - t0) / 864e5);
+  const startedAt = data.license.activatedAt || Date.now();
+  const dayNo = Math.floor((Date.now() - startedAt) / 864e5) + 1;
+  return { ok: true, name: p.name, end: p.end, expired: ms < 0, daysLeft, dayNo };
+}
+
+// ---------- data tempatan ----------
+// Cara kira
+const CU = { ft: 'Ikut kaki (foot run)', sqft: 'Ikut sqft (P × T)', unit: 'Per unit / titik', lump: 'Harga pukal (lump sum)' };
+const CU_SHORT = { ft: 'kaki', sqft: 'sqft', unit: 'unit', lump: 'pukal' };
+const DEF_TERMS = {
+  validDays: 7,
+  pay: [{ label: 'Deposit (to start work)', pct: 50 }, { label: 'Before installation', pct: 40 }, { label: 'Upon completion', pct: 10 }],
+  completion: 'Completion: 4-6 weeks after deposit, depending on project and size.',
+  includes: 'Price includes delivery and installation.',
+  notes: 'Please make deposit to lock the agreed price.',
+  closing: 'We hope you find our offer to be in line with your requirement.',
+};
+const DEF_ACC = ['Soft-close hinges', 'Door handle', 'Dish rack', 'Bottle rack'];
+const DEF_SETTINGS = { biz: '', ssm: '', address: '', wa: '', email: '', bankName: '', bankHolder: '', bankAcct: '' };
+// Pilihan material asas. Pengguna boleh tambah sendiri ("Lain-lain"), disimpan dalam data.mats.
+const MATS = {
+  body: ['Melamine', 'Blockboard', 'Plywood', 'Particle board', 'MDF'],
+  door: ['Melamine', 'Blockboard laminate', 'Plywood laminate', 'Shaker', '4G glass', 'Aluminium frame'],
+  top: ['Quartz stone', 'Compressed marble', 'Solid surface', 'Sintered stone', 'Granite'],
+  panel: ['Melamine', 'Laminate', 'Fluted panel', 'PVC panel'],
+};
+const MAT_LABEL = { body: 'Material body', door: 'Material pintu', top: 'Material', panel: 'Material' };
+function freshData() { return { v: 2, settings: { ...DEF_SETTINGS }, terms: JSON.parse(JSON.stringify(DEF_TERMS)), acc: [...DEF_ACC], rates: [], mats: { body: [], door: [], top: [], panel: [] }, quotes: [], sign: null, license: null }; }
+let data = freshData(), canStore = true;
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (raw) { const d = JSON.parse(raw); data = { ...freshData(), ...d, settings: { ...DEF_SETTINGS, ...(d.settings || {}) }, terms: { ...JSON.parse(JSON.stringify(DEF_TERMS)), ...(d.terms || {}) } }; }
+  } catch { canStore = false; }
+  fixData();
+}
+// Pastikan data lama/import ikut format baru: senarai harga sendiri (data.rates). Harga lama siap-siap dibuang.
+function fixData() {
+  if (!Array.isArray(data.rates)) data.rates = [];
+  if (Array.isArray(data.custom)) {
+    for (const d of data.custom) if (!data.rates.some((r) => r.id === d.id)) data.rates.push({ id: d.id, cat: 'own', name: d.name || '', unit: CU[d.unit] ? d.unit : 'unit', price: d.price || '', full: '', hidden: !!d.hidden });
+    delete data.custom;
+  }
+  delete data.prices;
+  data.mats = { body: [], door: [], top: [], panel: [], ...(data.mats || {}) };
+}
+let saveT;
+function persist(now) {
+  clearTimeout(saveT);
+  const go = () => { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) { canStore = false; toast('Storan peranti penuh atau disekat. Export data anda sebagai backup.'); } };
+  if (now) go(); else saveT = setTimeout(go, 300);
+}
+
+// ---------- katalog ----------
+// cab = kabinet (body + pintu), mat = guna satu material (senarai MATS), fh = boleh ada harga full height, full = memang full height.
+const CAT = {
+  dapur_base: { label: 'Kabinet Dapur (Base Unit)', part: 'Base unit', en: 'Base Unit Cabinet', kitchen: true, cab: true },
+  dapur_wall: { label: 'Kabinet Dapur (Wall Unit)', part: 'Wall unit', en: 'Wall Unit Cabinet', kitchen: true, cab: true, fh: true },
+  dapur_tall: { label: 'Kabinet Dapur (Tall Unit)', part: 'Tall unit', en: 'Tall Unit Cabinet', kitchen: true, cab: true, full: true },
+  wardrobe:   { label: 'Wardrobe', en: 'Wardrobe', cab: true, fh: true },
+  tv:         { label: 'Kabinet TV', en: 'TV Cabinet', cab: true, fh: true },
+  kasut:      { label: 'Kabinet Kasut', en: 'Shoe Cabinet', cab: true, fh: true },
+  panel:      { label: 'Wall Panel / Feature Wall', en: 'Wall Panel', mat: 'panel', noun: 'wall panel', fh: true },
+  top:        { label: 'Countertop', en: 'Countertop', mat: 'top', noun: 'countertop', kitchenAdd: true },
+  splash:     { label: 'Backsplash', en: 'Backsplash', mat: 'top', noun: 'backsplash', kitchenAdd: true },
+  own:        { label: 'Item sendiri', en: 'Item', own: true },
+};
+// Kumpulan untuk dropdown "Item" dalam senarai harga
+const GROUPS = [['dapur', 'Kabinet dapur'], ['wardrobe', 'Wardrobe'], ['tv', 'Kabinet TV'], ['kasut', 'Kabinet kasut'], ['panel', 'Wall panel / feature wall'], ['top', 'Countertop'], ['splash', 'Backsplash'], ['own', 'Item sendiri (ceiling, wiring, dll)']];
+const PARTS = [['base', 'Base unit'], ['wall', 'Wall unit'], ['tall', 'Tall unit']];
+const grpOf = (cat) => (String(cat).startsWith('dapur_') ? 'dapur' : cat);
+const unitsFor = (cat) => (CAT[cat]?.own ? ['unit', 'lump', 'ft', 'sqft'] : ['ft', 'sqft']);
+// Nama ringkas satu baris harga, cth. "Body Melamine + pintu Shaker"
+function rateLabel(r) {
+  const c = CAT[r.cat] || CAT.own;
+  if (c.cab) return [r.body && 'Body ' + r.body, r.door && 'pintu ' + r.door].filter(Boolean).join(' + ') || c.label;
+  if (c.mat) return r.mat || c.label;
+  return String(r.name || '').trim() || '(Item tanpa nama)';
+}
+const STATUS = ['Draft', 'Dihantar', 'Deal', 'Tak jadi'];
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const rm = (n) => 'RM ' + (n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dmy = (iso) => { if (!iso) return '-'; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const dmyE = (iso) => dmy(iso).replace(/\//g, '-');
+const plusDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const stCls = (s) => 'st-' + String(s).replace(/\s/g, '');
+const dateTxt = (d) => d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+const wa = (text, to = OWNER_WA) => 'https://wa.me/' + to + '?text=' + encodeURIComponent(text);
+const money0 = (n) => 'RM' + num(n).toLocaleString('en-MY');
+
+// ---------- model quotation ----------
+// Setiap item simpan salinan (snap) baris harga masa ia ditambah, supaya quotation lama tak berubah bila senarai harga diubah.
+const posOrU = (v) => (num(v) > 0 ? num(v) : undefined);
+const catOf = (it) => CAT[it.snap?.cat] || CAT.own;
+const unitOf = (it) => it.unit || it.snap?.unit || 'ft';
+const isSq = (it) => unitOf(it) === 'sqft';
+const isCount = (it) => unitOf(it) === 'unit' || unitOf(it) === 'lump';   // bukan ukuran: jangan convert mm
+const hasFull = (it) => !!(catOf(it).fh && posOrU(it.snap?.full));
+const rateFor = (it, full) => (full && catOf(it).fh ? posOrU(it.snap?.full) : posOrU(it.snap?.price));
+const isManual = (it) => rateFor(it, it.full) === undefined;
+const defRate = (it) => rateFor(it, it.full) ?? '';
+function newItem(r) {
+  const snap = { cat: r.cat, body: r.body || '', door: r.door || '', mat: r.mat || '', name: r.name || '', unit: r.unit || 'ft', price: r.price || '', full: r.full || '' };
+  const it = { uid: rid(), rid: r.id, snap, unit: snap.unit, kaki: snap.unit === 'lump' ? '1' : '', tinggi: '', rate: '', door: '', panel: '', note: '', lshape: false, full: false };
+  it.rate = defRate(it); return it;
+}
+// Rekod format lama (type + body/dt) ditukar ke format snap.
+const OLD_TYPE = { dapur_bawah: 'dapur_base', dapur_atas: 'dapur_wall', tall: 'dapur_tall', wardrobe: 'wardrobe', tv: 'tv', kasut: 'kasut', panel: 'panel', top: 'top', splash: 'splash' };
+const OLD_MAT = { melamine: 'Melamine', blockboard: 'Blockboard', shaker: 'Shaker', quartz: 'Quartz stone', marble: 'Compressed marble', solid: 'Solid surface', sintered: 'Sintered stone' };
+function upgradeItem(it) {
+  if (it.snap) return it;
+  const own = String(it.type || '').startsWith('c:'), r = own ? data.rates.find((x) => x.id === it.type.slice(2)) : null;
+  const cat = own ? 'own' : OLD_TYPE[it.type] || 'own';
+  const snap = { cat, body: OLD_MAT[it.body] || '', door: it.dt === 'blockboard' ? 'Blockboard laminate' : OLD_MAT[it.dt] || '', mat: OLD_MAT[it.mat] || '', name: r?.name || (own ? 'Item' : ''), unit: it.unit || 'ft', price: it.rate || '', full: '' };
+  if (!CAT[cat].cab) { snap.body = ''; snap.door = ''; }
+  if (!CAT[cat].mat) snap.mat = '';
+  return { ...it, snap, unit: snap.unit };
+}
+const fmtK = (v) => num(v).toFixed(1).replace(/\.0$/, '');
+// Auto convert: nombor 100 ke atas dianggap mm, tukar ke kaki ikut kiraan tukang (300mm = 1 kaki). cth. 900 -> 3, 2400 -> 8.
+const MM_PER_FT = 300;
+const isMm = (v) => num(v) >= 100;
+const toFt = (v) => (isMm(v) ? Math.round(num(v) / MM_PER_FT * 10) / 10 : num(v));
+const area = (it) => r2(toFt(it.kaki) * toFt(it.tinggi));
+const qtyOf = (it) => { const u = unitOf(it); return u === 'lump' ? 1 : u === 'unit' ? num(it.kaki) : u === 'sqft' ? area(it) : toFt(it.kaki); };
+const perTxt = (it) => ({ sqft: 'sekaki persegi', unit: 'seunit', lump: 'pukal' }[unitOf(it)] || 'sekaki');
+function itemHint(it) {
+  if (isSq(it) && num(it.kaki) > 0 && !(num(it.tinggi) > 0)) return '<span class="hint">Isi tinggi untuk kira sqft</span>';
+  const a = isSq(it) && area(it) > 0 ? `${fmtK(toFt(it.kaki))} × ${fmtK(toFt(it.tinggi))} = ${fmtK(area(it))} sqft` : '';
+  if (isManual(it)) return num(it.rate) ? [a, 'Harga ditaip sendiri'].filter(Boolean).join(' · ') : `<span class="hint">Taip harga ${perTxt(it)}</span>`;
+  if (num(it.rate) !== rateFor(it, it.full)) return [a, 'Harga diubah untuk quotation ini'].filter(Boolean).join(' · ');
+  return a;
+}
+function newQuote() { return { id: null, no: '', status: 'Draft', date: today(), customer: { name: '', phone: '', area: '' }, items: [], acc: data.acc.slice(0, 2), extras: [], disc: { mode: 'rm', value: '' } }; }
+const lineTotal = (it) => r2(qtyOf(it) * num(it.rate));
+function payPcts() { const p = data.terms.pay.map((x) => Math.max(0, num(x.pct))); return p; }
+function calc(q) {
+  const sub = r2(q.items.reduce((a, it) => a + lineTotal(it), 0) + q.extras.reduce((a, x) => a + num(x.amount), 0));
+  let disc = q.disc.mode === 'pct' ? r2(sub * Math.min(100, Math.max(0, num(q.disc.value))) / 100) : r2(Math.max(0, num(q.disc.value)));
+  disc = Math.min(disc, sub);
+  const total = r2(sub - disc), pc = payPcts(), pay = [];
+  let left = total; pc.forEach((p, i) => { const v = i === pc.length - 1 ? r2(left) : r2(total * p / 100); pay.push(v); left = r2(left - v); });
+  return { sub, disc, total, pay };
+}
+const itemTitle = (it) => (catOf(it).own ? String(it.snap?.name || '').trim() || 'Item' : catOf(it).label);
+const enTitle = (it) => (catOf(it).own ? String(it.snap?.name || '').trim() || 'Item' : catOf(it).en);
+const cabLines = (it) => [it.snap.body && 'Body: ' + it.snap.body, it.snap.door && 'Door: ' + it.snap.door, it.door && 'Door colour: ' + it.door.trim(), it.panel && 'Panel colour: ' + it.panel.trim()].filter(Boolean);
+const ftx = (v) => fmtK(toFt(v)) + 'ft';
+function sizeLine(it) {
+  const c = catOf(it), u = unitOf(it);
+  if (u === 'lump') return '';
+  if (u === 'unit') return 'Qty : ' + fmtK(it.kaki) + ' unit';
+  const L = it.lshape ? ' (L-shape)' : '', F = c.full || (c.fh && it.full) ? ' with full height' : '';
+  if (u === 'sqft') return 'Size : ' + ftx(it.kaki) + ' x ' + ftx(it.tinggi) + ' (' + fmtK(area(it)) + ' sqft)' + L + F;
+  return 'Size : ' + ftx(it.kaki) + L + F;
+}
+// Item dapur (base, wall, tall, countertop, backsplash) digabung jadi satu baris "Kitchen Cabinet". Lain-lain baris sendiri.
+function docRows(q) {
+  const items = q.items.filter((it) => it.snap && num(it.kaki) > 0);
+  const hasK = items.some((it) => catOf(it).kitchen);
+  const inK = (it) => hasK && (catOf(it).kitchen || catOf(it).kitchenAdd);
+  const ORDER = ['dapur_base', 'dapur_wall', 'dapur_tall', 'top', 'splash'];
+  const supply = (it) => { const noun = catOf(it).noun || '', last = noun.split(' ').pop(); let m = String(it.snap.mat || '').toLowerCase().trim(); if (last && m.endsWith(' ' + last)) m = m.slice(0, -last.length - 1); else if (m === last) m = ''; return 'Supply and install ' + [m, noun].filter(Boolean).join(' '); };
+  const rows = [], kit = items.filter(inK).sort((a, b) => ORDER.indexOf(a.snap.cat) - ORDER.indexOf(b.snap.cat));
+  if (kit.length) {
+    let n = 0;
+    const blocks = kit.map((it) => catOf(it).mat ? [`${++n}. ${supply(it)}`, sizeLine(it)] : [`${++n}. ${enTitle(it)}`, ...cabLines(it), sizeLine(it)]);
+    const acc = (q.acc || []).filter(Boolean);
+    if (acc.length) blocks.push([`${++n}. Supply and install accessories`, ...acc.map((a) => '- ' + a)]);
+    rows.push({ title: 'Kitchen Cabinet', intro: 'Supply and install kitchen cabinet', blocks: blocks.map((b) => b.filter(Boolean)), total: r2(kit.reduce((a, it) => a + lineTotal(it), 0)) });
+  }
+  for (const it of items.filter((x) => !inK(x))) {
+    const c = catOf(it), one = (lines) => { const b = lines.filter(Boolean); return b.length ? [b] : []; };
+    if (c.own) rows.push({ title: enTitle(it), intro: '', blocks: one([String(it.note || '').trim(), sizeLine(it)]), total: lineTotal(it) });
+    else if (c.mat) rows.push({ title: c.en, intro: supply(it), blocks: one([it.panel && 'Colour: ' + it.panel.trim(), sizeLine(it)]), total: lineTotal(it) });
+    else rows.push({ title: c.en, intro: 'Supply and install ' + c.en.toLowerCase(), blocks: one([...cabLines(it), sizeLine(it)]), total: lineTotal(it) });
+  }
+  for (const x of q.extras) if (x.name || num(x.amount)) rows.push({ title: x.name || 'Additional item', intro: '', blocks: [], total: r2(num(x.amount)) });
+  return rows;
+}
+const payLabels = () => data.terms.pay.map((x) => `${num(x.pct)}% ${x.label}`.trim());
+const termLines = (q) => {
+  const d = Math.max(1, Math.round(num(data.terms.validDays)) || 7);
+  return [`All quoted prices are VALID for ${d} days (until ${dmyE(plusDays(q.date, d))}).`, data.terms.completion, data.terms.includes, ...String(data.terms.notes || '').split('\n')].map((s) => String(s || '').trim()).filter(Boolean);
+};
+const validUntil = (q) => plusDays(q.date, Math.max(1, Math.round(num(data.terms.validDays)) || 7));
+const missingRate = (it) => num(it.kaki) > 0 && !(num(it.rate) > 0);
+const missingH = (it) => isSq(it) && num(it.kaki) > 0 && !(num(it.tinggi) > 0);
+
+// ---------- state ----------
+let q, dirty = false, tab = 'q', lic = { ok: false };
+const locked = () => !lic.ok || lic.expired;
+
+// ---------- editor ----------
+function itemHtml(it, i) {
+  const c = catOf(it), manual = isManual(it), u = unitOf(it);
+  const numIn = (id, fld, label, ph, step, cls = '') => `<label class="f">${label}<input id="${id}-${it.uid}" data-i="${it.uid}" data-f="${fld}" type="number" inputmode="decimal" step="${step}" min="0" placeholder="${ph}" value="${esc(it[fld])}" class="${cls}"></label>`;
+  const txtIn = (id, fld, label, ph) => `<label class="f">${label} <span class="opt">(pilihan)</span><input id="${id}-${it.uid}" data-i="${it.uid}" data-f="${fld}" placeholder="${ph}" value="${esc(it[fld])}"></label>`;
+  const qty = u === 'lump' ? '' : u === 'unit' ? numIn('k', 'kaki', 'Kuantiti (unit / titik)', 'cth. 6', '1')
+    : numIn('k', 'kaki', 'Panjang (kaki)', 'cth. 10.5 atau 3150 (mm)', '0.1') + (u === 'sqft' ? numIn('g', 'tinggi', 'Tinggi (kaki)', 'cth. 8 atau 2400 (mm)', '0.1', num(it.kaki) > 0 && !(num(it.tinggi) > 0) ? 'need' : '') : '');
+  const per = '/' + CU_SHORT[u];
+  return `<div class="item" data-card="${it.uid}">
+    <div class="item-head">
+      <div class="it-title"><small>Item ${i + 1}</small><b id="t-${it.uid}" tabindex="-1">${esc(itemTitle(it))}</b>${c.own ? '' : `<span class="it-sub">${esc(rateLabel(it.snap))}</span>`}</div>
+      <button class="x" data-act="del-item" data-id="${it.uid}" aria-label="Buang item ${i + 1}">×</button>
+    </div>
+    ${hasFull(it) ? `<div class="fhs">${[false, true].map((f) => `<button class="fh" data-act="fh" data-id="${it.uid}" data-v="${f ? 1 : 0}" aria-pressed="${!!it.full === f}"><span>${f ? 'Full height' : 'Standard'}</span><b>${money0(rateFor(it, f)) + per}</b></button>`).join('')}</div>` : ''}
+    <div class="row">${qty}
+      <label class="f">${u === 'lump' ? 'Harga (RM)' : `Harga ${perTxt(it)} (RM)`}<input id="r-${it.uid}" data-i="${it.uid}" data-f="rate" type="number" inputmode="decimal" step="1" min="0" placeholder="${manual ? 'Taip harga' : ''}" value="${esc(it.rate)}" class="${manual && !num(it.rate) ? 'need' : ''}"></label>
+    </div>
+    ${c.cab ? `<div class="row">${txtIn('d', 'door', 'Warna pintu', 'cth. Oak')}${txtIn('p', 'panel', 'Warna panel', 'cth. Kelabu')}</div>`
+      : c.own ? `<div class="row">${txtIn('n', 'note', 'Keterangan (keluar dalam PDF)', 'cth. Plaster ceiling L-box ruang tamu')}</div>`
+      : it.snap.cat === 'panel' ? `<div class="row">${txtIn('p', 'panel', 'Warna / kemasan', 'cth. Walnut fluted')}</div>` : ''}
+    ${c.cab || c.mat ? `<div class="accs"><label class="acc"><input type="checkbox" id="l-${it.uid}" data-i="${it.uid}" data-f="lshape"${it.lshape ? ' checked' : ''}>L-shape</label></div>` : ''}
+    <div class="item-foot"><span id="h-${it.uid}">${itemHint(it)}</span><b id="lt-${it.uid}">${rm(lineTotal(it))}</b></div>
+  </div>`;
+}
+// ---------- panel "Tambah item" (pilih langkah demi langkah, kemudian pilih dari senarai harga) ----------
+const TREE = { label: 'Tambah item', sub: [
+  { label: 'Kabinet', sub: [
+    { label: 'Kabinet dapur', sub: [{ cat: 'dapur_base', label: 'Base unit' }, { cat: 'dapur_wall', label: 'Wall unit' }, { cat: 'dapur_tall', label: 'Tall unit' }] },
+    { cat: 'wardrobe', label: 'Wardrobe' }, { cat: 'tv', label: 'Kabinet TV' }, { cat: 'kasut', label: 'Kabinet kasut' }] },
+  { label: 'Countertop & backsplash', sub: [{ cat: 'top', label: 'Countertop' }, { cat: 'splash', label: 'Backsplash' }] },
+  { cat: 'panel', label: 'Wall panel / feature wall' },
+  { cat: 'own', label: 'Item sendiri (ceiling, wiring, dll)' },
+] };
+const liveRates = (cat) => data.rates.filter((r) => r.cat === cat && !r.hidden);
+let sheetPath = null;
+function sheetNode() { let n = TREE; for (const i of sheetPath) n = n.sub[i]; return n; }
+function openSheet() { sheetPath = []; renderSheet(); $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; $('#sheet .pick')?.focus(); }
+function closeSheet() { $('#sheet').hidden = true; sheetPath = null; rateDraft = null; otherOpen = {}; document.body.style.overflow = ''; }
+function renderSheet() {
+  const n = sheetNode(), crumbs = []; let m = TREE; for (const i of sheetPath) { m = m.sub[i]; crumbs.push(m.label); }
+  let list;
+  if (n.cat) {
+    const rs = liveRates(n.cat);
+    list = (rs.length ? rs.map((r) => `<button class="pick" data-act="pick-rate" data-v="${esc(r.id)}"><span>${esc(rateLabel(r))}</span><small>${num(r.price) ? money0(r.price) + '/' + CU_SHORT[r.unit] : 'Taip harga'}${CAT[r.cat].fh && num(r.full) ? ' · Full height ' + money0(r.full) : ''}</small></button>`).join('')
+      : `<p class="muted">Belum ada harga untuk ${esc(n.label)}. Tambah dalam senarai harga dulu.</p>`) + `<button class="btn add" data-act="sheet-settings" data-cat="${n.cat}">+ Tambah harga ${esc(n.label)}</button>`;
+  } else {
+    list = n.sub.map((s, i) => {
+      const cnt = s.cat ? liveRates(s.cat).length : 0;
+      return `<button class="pick" data-act="pick-sub" data-v="${i}"><span>${esc(s.label)}</span>${s.cat ? `<small>${cnt ? cnt + ' harga' : 'belum ada harga'}</small>` : '<span class="chev">›</span>'}</button>`;
+    }).join('');
+  }
+  $('#sheet-in').innerHTML = `<div class="sh-head">${sheetPath.length ? '<button class="x" data-act="sheet-back" aria-label="Kembali">←</button>' : ''}
+      <b>${esc(crumbs.length ? crumbs.join(' › ') : 'Tambah item')}</b><button class="x" data-act="sheet-close" aria-label="Tutup">×</button></div>
+    <div class="picks">${list}</div>`;
+}
+function setupDone() {
+  const s = data.settings;
+  return { biz: !!(s.biz.trim() && (s.wa.trim() || s.address.trim())), prices: data.rates.some((r) => !r.hidden && num(r.price) > 0), bank: !!(s.bankName.trim() && s.bankAcct.trim()) };
+}
+function setupCard() {
+  const d = setupDone(); if (d.biz && d.prices && d.bank) return '';
+  const li = (ok, n, t) => `<li><span class="dot${ok ? ' done' : ''}">${ok ? '✓' : n}</span><span>${t}</span></li>`;
+  return `<section class="panel"><h2>Mula di sini <small>sekali sahaja</small></h2>
+    <ol class="steps">${li(d.biz, 1, 'Isi maklumat syarikat (nama, telefon, alamat)')}${li(d.prices, 2, 'Bina senarai harga anda')}${li(d.bank, 3, 'Isi akaun bank (untuk PDF)')}</ol>
+    <div class="btns" style="margin-top:12px">${d.biz && d.prices ? '' : '<button class="btn primary" data-act="wiz-open">Setup langkah demi langkah</button>'}<button class="btn${d.biz && d.prices ? ' primary' : ''}" data-act="goto-settings">Buka Tetapan</button></div></section>`;
+}
+function renderEditor() {
+  $('#editor').innerHTML = `${setupCard()}
+  <section class="panel">
+    <h2>${q.no ? esc(q.no) : 'Quotation baru'} <small><select id="q-status" data-q="status" aria-label="Status" style="width:auto;padding:6px 8px;font-size:13px">${STATUS.map((s) => `<option${s === q.status ? ' selected' : ''}>${s}</option>`).join('')}</select></small></h2>
+    <div class="row">
+      <label class="f">Nama pelanggan<input id="c-name" data-c="name" autocomplete="off" placeholder="cth. Puan Aisyah" value="${esc(q.customer.name)}"></label>
+      <label class="f">No. telefon<input id="c-phone" data-c="phone" inputmode="tel" autocomplete="off" placeholder="cth. 012-345 6789" value="${esc(q.customer.phone)}"></label>
+      <label class="f">Kawasan<input id="c-area" data-c="area" autocomplete="off" placeholder="cth. Shah Alam" value="${esc(q.customer.area)}"></label>
+      <label class="f">Tarikh<input id="q-date" data-q="date" type="date" value="${esc(q.date)}"></label>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Item <small>kabinet, top, ceiling, wiring...</small></h2>
+    <div class="stack">${q.items.map(itemHtml).join('')}
+      <button class="btn add" data-act="add-item">+ Tambah item</button></div>
+  </section>
+  <section class="panel">
+    <h2>Aksesori dapur <small>tick yang client dapat</small></h2>
+    ${data.acc.length ? `<div class="accs">${data.acc.map((a, i) => `<label class="acc"><input type="checkbox" data-acc="${i}"${(q.acc || []).includes(a) ? ' checked' : ''}>${esc(a)}</label>`).join('')}</div>` : '<p class="muted">Tiada aksesori. Tambah senarai dalam Tetapan.</p>'}
+  </section>
+  <section class="panel">
+    <h2>Tambahan <small>LED, curve, dan lain-lain</small></h2>
+    <div class="stack">${q.extras.map((x) => `<div class="extra">
+        <label class="f">Item<input id="xn-${x.uid}" data-x="${x.uid}" data-f="name" placeholder="cth. LED strip bawah kabinet atas" value="${esc(x.name)}"></label>
+        <label class="f">Harga (RM)<input id="xa-${x.uid}" data-x="${x.uid}" data-f="amount" type="number" inputmode="decimal" min="0" step="1" value="${esc(x.amount)}"></label>
+        <button class="x" data-act="del-extra" data-id="${x.uid}" aria-label="Buang tambahan">×</button></div>`).join('')}
+      <button class="btn add" data-act="add-extra">+ Tambah item tambahan</button></div>
+  </section>
+  <section class="panel">
+    <h2>Diskaun</h2>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="Jenis diskaun"><button data-act="disc-rm" aria-pressed="${q.disc.mode === 'rm'}">RM</button><button data-act="disc-pct" aria-pressed="${q.disc.mode === 'pct'}">%</button></div>
+      <label class="f" style="flex:1;min-width:140px">${q.disc.mode === 'pct' ? 'Peratus (%)' : 'Jumlah (RM)'}<input id="disc" data-d="value" type="number" inputmode="decimal" min="0" step="${q.disc.mode === 'pct' ? '0.5' : '1'}" placeholder="0" value="${esc(q.disc.value)}"></label>
+    </div>
+  </section>`;
+}
+function refresh() {
+  for (const it of q.items) {
+    const el = document.getElementById('lt-' + it.uid); if (el) el.textContent = rm(lineTotal(it));
+    const empty = isManual(it) && !num(it.rate);
+    const r = document.getElementById('r-' + it.uid); if (r) r.classList.toggle('need', empty);
+    const h = document.getElementById('h-' + it.uid); if (h) h.innerHTML = itemHint(it);
+  }
+  $('#bar-total').textContent = rm(calc(q).total);
+  $('#dirty').hidden = !dirty;
+  const lk = locked(); ['#btn-save', '#btn-pdf'].forEach((s) => { $(s).disabled = lk; });
+  renderPaper();
+}
+function renderPaper() {
+  const s = data.settings, c = calc(q), rows = docRows(q), m = rm;
+  const meta = [s.address, [s.wa && 'Tel: ' + s.wa, s.email && 'Email: ' + s.email].filter(Boolean).join('   '), s.ssm && 'SSM No: ' + s.ssm].filter(Boolean).join('\n');
+  const bank = [['Acc Name', s.bankHolder], ['Acc No', s.bankAcct], ['Bank Name', s.bankName]].filter(([, v]) => v && String(v).trim());
+  $('#paper').innerHTML = `
+    <div class="ph"><div style="min-width:0"><div class="biz">${s.biz ? esc(s.biz) : '<span class="empty">Nama syarikat anda</span>'}</div><div class="meta">${esc(meta)}</div></div><div class="qt"><b>Quotation</b></div></div>
+    <div class="pb">
+      <div class="to"><div style="min-width:0"><b>To,</b><div>${q.customer.name ? esc(q.customer.name) : '<span class="empty">Customer name</span>'}</div><div>${esc(q.customer.area)}</div><div>${q.customer.phone ? 'Tel: ' + esc(q.customer.phone) : ''}</div></div>
+        <div class="kv"><div><b>Quotation#</b> ${esc(q.no || '(on save)')}</div><div><b>Date:</b> ${dmyE(q.date)}</div><div><b>Valid until:</b> ${dmyE(validUntil(q))}</div></div></div>
+      <div>Dear Sir/Mam,<br>Thank you for your valuable inquiry. We are pleased to quote as below:</div>
+      <table><thead><tr><th style="width:18px">#</th><th>Description</th><th style="text-align:center">Qty</th><th>Total</th></tr></thead><tbody>
+        ${rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td><div class="t">${esc(r.title)}</div>${r.intro ? `<div class="s">${esc(r.intro)}</div>` : ''}${r.blocks.map((b, bi) => `<div class="s"${bi ? ' style="margin-top:6px"' : ''}>${b.map(esc).join('<br>')}</div>`).join('')}</td><td style="text-align:center">1</td><td>${m(r.total)}</td></tr>`).join('') : '<tr><td></td><td class="empty">Tekan "+ Tambah item" untuk mula</td><td></td><td></td></tr>'}
+      </tbody></table>
+      <div class="tot">${c.disc ? `<div><span>Subtotal</span><span>${m(c.sub)}</span></div><div><span>Discount${q.disc.mode === 'pct' ? ' (' + num(q.disc.value) + '%)' : ''}</span><span>- ${m(c.disc)}</span></div>` : ''}
+        <div class="big"><span>GRAND TOTAL</span><span>${m(c.total)}</span></div></div>
+      <div><b>PAYMENT SCHEDULE</b>${payLabels().map((k, i) => `<div style="display:flex;justify-content:space-between;gap:8px;max-width:290px"><span>${esc(k)}</span><span>${m(c.pay[i])}</span></div>`).join('')}</div>
+      <div>${termLines(q).map((t) => `<div style="margin-bottom:4px">${esc(t)}</div>`).join('')}<div>${esc(data.terms.closing)}</div></div>
+      <div class="two"><div>${bank.length ? '<b>PAYMENT INSTRUCTIONS</b>' + bank.map(([k, v]) => `<div>${esc(k)} : ${esc(v)}</div>`).join('') : ''}</div>
+        <div style="text-align:right"><b>For, ${esc(String(s.biz || '').toUpperCase())}</b><div class="sig">${data.sign ? `<img src="${data.sign.img}" alt="Tandatangan">` : '<span class="empty">(tandatangan)</span>'}</div><div>AUTHORIZED SIGNATURE</div></div></div>
+    </div>`;
+}
+function setDirty() { dirty = true; refresh(); }
+
+document.addEventListener('input', (e) => {
+  if (!e.target.closest('#editor')) return;
+  const t = e.target, d = t.dataset;
+  if (d.c) q.customer[d.c] = t.value;
+  else if (d.q === 'date') q.date = t.value || today();
+  else if (d.i) {
+    const it = q.items.find((x) => x.uid === d.i); if (!it) return;
+    it[d.f] = t.type === 'checkbox' ? t.checked : t.value;
+    if (d.f === 'tinggi' || d.f === 'kaki') { const g = document.getElementById('g-' + it.uid); if (g && isSq(it)) g.classList.toggle('need', num(it.kaki) > 0 && !(num(it.tinggi) > 0)); }
+  }
+  else if (d.x) { const x = q.extras.find((y) => y.uid === d.x); if (x) x[d.f] = t.value; }
+  else if (d.d) q.disc.value = t.value;
+  else return;
+  setDirty();
+});
+document.addEventListener('change', (e) => {
+  if (!e.target.closest('#editor')) return;
+  const t = e.target, d = t.dataset;
+  if (d.q === 'status') { q.status = t.value; setDirty(); return; }
+  if (d.acc !== undefined) { const name = data.acc[+d.acc]; const s = new Set(q.acc || []); t.checked ? s.add(name) : s.delete(name); q.acc = data.acc.filter((a) => s.has(a)); setDirty(); return; }
+  if (d.i && (d.f === 'kaki' || d.f === 'tinggi')) {
+    const it = q.items.find((x) => x.uid === d.i); if (!it || t.value === '' || isCount(it)) return;
+    const mm = isMm(t.value), raw = num(t.value);
+    it[d.f] = String(Math.round(toFt(t.value) * 10) / 10); t.value = it[d.f];
+    if (mm) toast(`${raw}mm = ${fmtK(it[d.f])} kaki`);
+    setDirty();
+  }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'add-item') openSheet();
+  else if (a === 'sheet-close') closeSheet();
+  else if (a === 'sheet-back') { sheetPath.pop(); renderSheet(); $('#sheet .pick')?.focus(); }
+  else if (a === 'pick-sub') { sheetPath.push(+b.dataset.v); renderSheet(); $('#sheet .pick')?.focus(); }
+  else if (a === 'sheet-settings') openRateForm(null, b.dataset.cat, true);
+  else if (a === 'pick-rate') {
+    const r = data.rates.find((x) => x.id === b.dataset.v); if (!r) return; closeSheet();
+    const it = newItem(r); q.items.push(it); renderEditor(); setDirty();
+    document.querySelector(`[data-card="${it.uid}"]`)?.scrollIntoView({ block: 'center' });
+    (document.getElementById('k-' + it.uid) || document.getElementById('r-' + it.uid))?.focus({ preventScroll: true });
+  }
+  else if (a === 'fh') {
+    const it = q.items.find((x) => x.uid === id); if (!it) return;
+    it.full = b.dataset.v === '1'; it.rate = defRate(it); renderEditor(); setDirty();
+    document.querySelector(`[data-act="fh"][data-id="${id}"][data-v="${b.dataset.v}"]`)?.focus();
+  }
+  else if (a === 'del-item') { q.items = q.items.filter((x) => x.uid !== id); renderEditor(); setDirty(); }
+  else if (a === 'add-extra') { const x = { uid: rid(), name: '', amount: '' }; q.extras.push(x); renderEditor(); setDirty(); document.getElementById('xn-' + x.uid)?.focus(); }
+  else if (a === 'del-extra') { q.extras = q.extras.filter((x) => x.uid !== id); renderEditor(); setDirty(); }
+  else if (a === 'disc-rm' || a === 'disc-pct') { const m = a === 'disc-rm' ? 'rm' : 'pct'; if (q.disc.mode !== m) { q.disc = { mode: m, value: '' }; renderEditor(); setDirty(); } }
+  else if (a === 'new') newOne();
+  else if (a === 'save') save();
+  else if (a === 'pdf') makePdf();
+  else if (a === 'open') openQuote(id, false);
+  else if (a === 'dup') openQuote(id, true);
+  else if (a === 'del') delQuote(b, id);
+  else if (a === 'goto-settings') showTab('s');
+  else if (a === 'del-sign') { data.sign = null; persist(true); renderSettings(); renderPaper(); toast('Tandatangan dibuang'); }
+  else if (a === 'add-rate') openRateForm(null);
+  else if (a === 'wiz-open') openWizard(setupDone().biz ? 2 : 1);
+  else if (a === 'wiz-next') wizNext();
+  else if (a === 'wiz-back') { wizStep = Math.max(1, wizStep - 1); renderWizard(); window.scrollTo(0, 0); }
+  else if (a === 'wiz-rate') openRateForm(null, b.dataset.cat);
+  else if (a === 'wiz-skip' || a === 'wiz-done') closeWizard();
+  else if (a === 'rate-save') saveRate();
+  else if (a === 'edit-rate') { const r = data.rates.find((x) => x.id === id); if (r) openRateForm(r); }
+  else if (a === 'dup-rate') { const r = data.rates.find((x) => x.id === id); if (r) openRateForm({ ...r, id: rid(), hidden: false }); }
+  else if (a === 'del-rate') {
+    if (!b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = 'Sahkan buang'; setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Buang'; }, 4000); return; }
+    const r = data.rates.find((x) => x.id === id); if (r) { r.hidden = true; persist(true); keepScroll(renderSettings); toast('Harga dibuang. Quotation lama tak terjejas.'); }
+  }
+  else if (a === 'export') exportData();
+  else if (a === 'activate') activate(b.dataset.from);
+  else if (a === 'suggest') suggest();
+});
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+// Borang harga dalam panel: taip terus ke draf; dropdown lukis semula borang.
+$('#sheet').addEventListener('input', (e) => {
+  const t = e.target, d = t.dataset; if (!d.rr || t.tagName === 'SELECT' || d.other !== undefined) return;
+  const r = getRate(d.rr); if (r) r[d.k] = t.value;
+});
+$('#sheet').addEventListener('change', (e) => {
+  const t = e.target, d = t.dataset; if (!d.rr) return;
+  const r = getRate(d.rr); if (!r) return;
+  if (d.other !== undefined) {   // material ditaip sendiri: guna dan tambah ke senarai pilihan
+    const v = t.value.trim(); delete otherOpen[r.id + ':' + d.k];
+    if (v) { r[d.k] = v; const L = data.mats[d.other]; if (!MATS[d.other].includes(v) && !L.includes(v)) { L.push(v); persist(true); } }
+    renderRateForm(); return;
+  }
+  if (t.tagName !== 'SELECT') return;
+  if (t.value === '__other') { otherOpen[r.id + ':' + d.k] = true; renderRateForm(); document.getElementById(`mo-${r.id}-${d.k}`)?.focus(); return; }
+  if (d.k === 'grp') r.cat = t.value === 'dapur' ? 'dapur_base' : t.value;
+  else if (d.k === 'part') r.cat = 'dapur_' + t.value;
+  else r[d.k] = t.value;
+  normalizeRate(r); renderRateForm(); document.querySelector(`#sheet select[data-k="${d.k}"]`)?.focus();
+});
+
+// ---------- tabs ----------
+function showTab(t) {
+  tab = t;
+  for (const k of ['q', 'r', 's']) { $('#view-' + k).hidden = k !== t; $('#tab-' + k).setAttribute('aria-selected', String(k === t)); }
+  $('#bar').hidden = t !== 'q';
+  if (t === 'q') { renderEditor(); refresh(); }
+  if (t === 'r') renderRecords();
+  if (t === 's') renderSettings();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ---------- toast ----------
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3400); }
+
+// ---------- rekod (simpan dalam peranti) ----------
+const serialize = (x) => JSON.parse(JSON.stringify({ no: x.no, status: x.status, date: x.date, customer: x.customer, items: x.items, acc: x.acc || [], extras: x.extras, disc: x.disc, createdAt: x.createdAt || null }));
+function nextNo(date) {
+  const y = (date || today()).slice(0, 4), pre = `QT-${y}-`;
+  const max = data.quotes.filter((r) => String(r.no || '').startsWith(pre)).reduce((m, r) => Math.max(m, parseInt(r.no.slice(pre.length), 10) || 0), 0);
+  return pre + String(max + 1).padStart(3, '0');
+}
+function save(silent) {
+  if (locked()) { toast('Tempoh percubaan tamat. Masukkan kod baru dalam Tetapan.'); return false; }
+  if (!q.customer.name.trim()) { toast('Isi nama pelanggan dulu'); $('#c-name')?.focus(); return false; }
+  if (!q.no) q.no = nextNo(q.date);
+  const now = Date.now(); if (!q.createdAt) q.createdAt = now;
+  if (!q.id) q.id = rid() + rid();
+  const rec = { id: q.id, ...serialize(q), total: calc(q).total, updatedAt: now };
+  const i = data.quotes.findIndex((r) => r.id === q.id);
+  if (i >= 0) data.quotes[i] = rec; else data.quotes.unshift(rec);
+  persist(true); dirty = false; renderEditor(); refresh();
+  if (!silent) toast('Disimpan · ' + q.no);
+  return true;
+}
+let confirmNew = false;
+function newOne() { if (dirty && !confirmNew) { confirmNew = true; toast('Ada perubahan belum disimpan. Tekan "Baru" sekali lagi untuk teruskan.'); setTimeout(() => { confirmNew = false; }, 4000); return; } confirmNew = false; q = newQuote(); dirty = false; renderEditor(); refresh(); showTab('q'); }
+function openQuote(id, dup) {
+  const r = data.quotes.find((x) => x.id === id); if (!r) return;
+  const copy = JSON.parse(JSON.stringify(r));
+  q = { id: dup ? null : r.id, no: dup ? '' : r.no, status: dup ? 'Draft' : (r.status || 'Draft'), date: dup ? today() : (r.date || today()), createdAt: dup ? null : r.createdAt,
+    customer: copy.customer || { name: '', phone: '', area: '' }, items: (copy.items || []).map((it) => ({ ...upgradeItem(it), uid: rid() })), acc: copy.acc || [], extras: (copy.extras || []).map((x) => ({ ...x, uid: rid() })), disc: copy.disc || { mode: 'rm', value: '' } };
+  if (!q.items.length) q.items = [newItem()];
+  dirty = dup; showTab('q');
+  toast(dup ? 'Salinan dibuat. Ubah dan simpan sebagai quotation baru.' : 'Dibuka · ' + r.no);
+}
+function delQuote(btn, id) {
+  if (!btn.classList.contains('confirm')) { btn.classList.add('confirm'); btn.textContent = 'Sahkan padam'; setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = 'Padam'; }, 4000); return; }
+  data.quotes = data.quotes.filter((r) => r.id !== id); persist(true);
+  if (q.id === id) { q.id = null; q.no = ''; dirty = true; }
+  renderRecords(); toast('Dipadam');
+}
+function renderRecords() {
+  const list = data.quotes.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)), by = (s) => list.filter((r) => (r.status || 'Draft') === s);
+  const deal = by('Deal'), sent = by('Dihantar'), lost = by('Tak jadi'), decided = deal.length + lost.length;
+  $('#stats').innerHTML = [
+    ['Jumlah quotation', list.length],
+    ['Menunggu jawapan', sent.length + ' · ' + rm(sent.reduce((a, r) => a + (r.total || 0), 0))],
+    ['Deal', deal.length + ' · ' + rm(deal.reduce((a, r) => a + (r.total || 0), 0))],
+    ['Kadar deal', decided ? Math.round(deal.length / decided * 100) + '%' : '-'],
+  ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  $('#rec-count').textContent = list.length ? list.length + ' rekod' : '';
+  if (!list.length) { $('#records').innerHTML = '<p class="note">Belum ada quotation disimpan. Isi quotation dalam tab <b>Quotation</b>, kemudian tekan <b>Simpan</b> atau <b>Download PDF</b>.</p>'; return; }
+  $('#records').innerHTML = list.map((r) => `<div class="rec">
+    <div style="min-width:0"><div class="no">${esc(r.no)} · ${dmy(r.date)}</div><div class="nm">${esc(r.customer?.name || '-')}</div>
+      <div class="sub">${esc([r.customer?.area, (r.items || []).filter((it) => num(it.kaki) > 0).map((it) => itemTitle(upgradeItem(it))).filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</div></div>
+    <div><div class="amt">${rm(r.total)}</div><div style="text-align:right"><span class="chip ${stCls(r.status || 'Draft')}">${esc(r.status || 'Draft')}</span></div></div>
+    <div class="acts"><select data-st="${esc(r.id)}" aria-label="Tukar status ${esc(r.no)}">${STATUS.map((s) => `<option${s === (r.status || 'Draft') ? ' selected' : ''}>${s}</option>`).join('')}</select>
+      <button class="btn" data-act="open" data-id="${esc(r.id)}">Buka</button><button class="btn" data-act="dup" data-id="${esc(r.id)}">Duplicate</button><button class="btn danger" data-act="del" data-id="${esc(r.id)}">Padam</button></div>
+  </div>`).join('');
+}
+$('#records').addEventListener('change', (e) => { const id = e.target.dataset.st; if (!id) return; const r = data.quotes.find((x) => x.id === id); if (r) { r.status = e.target.value; r.updatedAt = Date.now(); persist(true); if (q.id === id) q.status = r.status; renderRecords(); } });
+
+// ---------- tetapan ----------
+function renderSettings() {
+  const s = data.settings, t = data.terms;
+  const f = (k, l, ph = '', type = 'text', extra = '') => `<label class="f">${l}<input data-s="${k}" type="${type}" ${extra} placeholder="${esc(ph)}" value="${esc(s[k])}"></label>`;
+  const L = licState(), days = L.ok ? Math.max(0, L.daysLeft) : 0;
+  $('#settings').innerHTML = `
+  <section class="panel stack">
+    <h2>Lesen <small>${L.ok ? (L.expired ? '<span class="chip bad">Tamat</span>' : `<span class="chip ok">Aktif · ${days} hari lagi</span>`) : ''}</small></h2>
+    ${L.ok ? `<p class="muted">Nama: <b>${esc(L.name)}</b> · Tamat: <b>${dateTxt(L.end)}</b></p>` : ''}
+    <div class="row"><label class="f">Masukkan kod baru<input id="code-s" class="code-in" autocomplete="off" autocapitalize="characters" placeholder="NAMA-YYMMDD-XXXXXXXX"></label></div>
+    <div class="btns"><button class="btn" data-act="activate" data-from="s">Guna kod</button></div>
+  </section>
+  <section class="panel stack">
+    <h2>Maklumat syarikat <small>keluar di kepala PDF</small></h2>
+    <div class="row">${f('biz', 'Nama bisnes', 'cth. Kabinet Jaya Enterprise')}${f('ssm', 'No. SSM', 'cth. 202401234567 (AB1234567-X)')}</div>
+    <div class="row">${f('address', 'Alamat', 'cth. No 1, Jalan ..., Klang')}</div>
+    <div class="row">${f('wa', 'Telefon / WhatsApp', 'cth. 012-345 6789', 'tel')}${f('email', 'Emel', 'pilihan', 'email')}</div>
+    <h2 style="margin-top:8px">Akaun bank <small>keluar di "Payment instructions"</small></h2>
+    <div class="row">${f('bankName', 'Bank', 'cth. Maybank')}${f('bankHolder', 'Nama akaun')}${f('bankAcct', 'No. akaun', 'taip no. akaun', 'text', 'inputmode="numeric" autocomplete="off"')}</div>
+    <h2 style="margin-top:8px">Tandatangan <small>keluar di atas "Authorized signature"</small></h2>
+    <div class="signbox">${data.sign ? `<img src="${data.sign.img}" alt="Tandatangan anda">` : '<span>Belum ada tandatangan</span>'}</div>
+    <div class="btns">
+      <label class="btn" style="cursor:pointer">${data.sign ? 'Tukar gambar' : 'Pilih gambar tandatangan'}<input type="file" accept="image/*" id="sign-file" hidden></label>
+      ${data.sign ? '<button class="btn danger" data-act="del-sign">Buang</button>' : ''}</div>
+    <p class="muted">Tips: sign dengan pen gelap atas kertas putih, ambil gambar yang terang. Latar dibuang automatik.</p>
+  </section>
+  <section class="panel stack" id="sec-rates">
+    <h2>Senarai harga <small>${data.rates.filter((r) => !r.hidden).length} harga</small></h2>
+    <p class="muted">Harga anda sendiri. Tekan <b>+ Tambah harga</b>, pilih item dan material, isi harga, kemudian <b>Simpan</b>. Harga ini keluar masa tekan "+ Tambah item" dalam quotation.</p>
+    <button class="btn primary" data-act="add-rate">+ Tambah harga</button>
+    ${rateList()}
+  </section>
+  <section class="panel stack">
+    <h2>Aksesori dapur <small>satu baris satu item</small></h2>
+    <label class="f">Senarai aksesori (boleh tick dalam setiap quotation)<textarea id="acc-list" rows="5">${esc(data.acc.join('\n'))}</textarea></label>
+  </section>
+  <section class="panel stack">
+    <h2>Terma quotation <small>keluar dalam PDF (English)</small></h2>
+    <div class="row"><label class="f">Sah selama (hari)<input data-t="validDays" type="number" inputmode="numeric" min="1" step="1" value="${esc(t.validDays)}"></label></div>
+    <h3>Jadual bayaran</h3>
+    ${t.pay.map((x, i) => `<div class="payrow"><label class="f">Peringkat ${i + 1}<input data-pay="${i}" data-k="label" value="${esc(x.label)}"></label><label class="f">%<input data-pay="${i}" data-k="pct" type="number" inputmode="numeric" min="0" max="100" step="1" value="${esc(x.pct)}"></label></div>`).join('')}
+    <p class="muted" id="pay-sum"></p>
+    <label class="f">Masa siap<input data-t="completion" value="${esc(t.completion)}"></label>
+    <label class="f">Harga termasuk<input data-t="includes" value="${esc(t.includes)}"></label>
+    <label class="f">Nota lain (satu baris satu nota)<textarea data-t="notes" rows="3">${esc(t.notes)}</textarea></label>
+    <label class="f">Ayat penutup<input data-t="closing" value="${esc(t.closing)}"></label>
+  </section>
+  <section class="panel stack">
+    <h2>Feedback <small>bantu kami baiki app ini</small></h2>
+    <p class="muted">Ada masalah, cadangan, atau item yang anda perlukan? Hantar terus melalui WhatsApp.</p>
+    <div class="btns"><a class="btn wa" target="_blank" rel="noopener" href="${esc(wa(feedbackText()))}">Hantar feedback</a></div>
+    <label class="f">Cadang item / fungsi baru<textarea id="suggest-txt" rows="3" placeholder="cth. Kabinet sinki atas, kira ikut kaki persegi, tambah logo syarikat..."></textarea></label>
+    <div class="btns"><button class="btn" data-act="suggest">Hantar cadangan</button></div>
+  </section>
+  <section class="panel stack">
+    <h2>Data & backup <small>${data.quotes.length} quotation dalam peranti ini</small></h2>
+    <p class="note">Semua data disimpan dalam <b>browser peranti ini sahaja</b>. Jika anda tukar phone atau padam data browser, data akan hilang. Buat <b>Export</b> sebagai backup secara berkala.</p>
+    <div class="btns"><button class="btn" data-act="export">Export data (backup)</button>
+      <label class="btn" style="cursor:pointer">Import data<input type="file" accept="application/json,.json" id="import-file" hidden></label></div>
+  </section>
+  <p class="muted" style="text-align:center">Disimpan automatik dalam peranti ini.</p>`;
+  paySum();
+}
+const keepScroll = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+// ---------- senarai harga (dibina sendiri oleh pengguna) ----------
+let otherOpen = {};   // `${id}:${medan}` -> sedang taip material sendiri
+function normalizeRate(r) {
+  const c = CAT[r.cat] || (r.cat = 'own', CAT.own), us = unitsFor(r.cat);
+  if (!us.includes(r.unit)) r.unit = us[0];
+  if (c.cab) { r.body = r.body || MATS.body[0]; r.door = r.door || MATS.door[0]; } else { r.body = ''; r.door = ''; }
+  if (c.mat && !(MATS[c.mat].includes(r.mat) || data.mats[c.mat].includes(r.mat))) r.mat = MATS[c.mat][0];
+  if (!c.mat) r.mat = '';
+  if (!c.fh) r.full = '';
+  return r;
+}
+// Borang harga dibuka dalam panel (sheet). Perubahan hanya disimpan bila tekan "Simpan".
+let rateDraft = null, rateIsNew = false, rateBackToQuote = false;
+const getRate = (id) => (rateDraft && rateDraft.id === id ? rateDraft : null);
+function openRateForm(r, cat, fromQuote) {
+  rateIsNew = !r || !data.rates.some((x) => x.id === r.id);
+  rateDraft = r ? JSON.parse(JSON.stringify(r)) : normalizeRate({ id: rid(), cat: CAT[cat] ? cat : 'dapur_base', body: '', door: '', mat: '', name: '', unit: cat === 'own' ? 'unit' : 'ft', price: '', full: '' });
+  rateBackToQuote = !!fromQuote; otherOpen = {};
+  sheetPath = null; renderRateForm(); $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
+  (document.getElementById('rn-' + rateDraft.id) || document.querySelector('#sheet select'))?.focus();
+}
+function renderRateForm() {
+  const box = $('#sheet-in'), y = box.scrollTop;
+  box.innerHTML = `<div class="sh-head"><b>${rateIsNew ? 'Tambah harga' : 'Edit harga'}</b><button class="x" data-act="sheet-close" aria-label="Tutup">×</button></div>
+    ${rateRow(rateDraft)}
+    <div class="btns"><button class="btn primary" data-act="rate-save" style="flex:1">Simpan</button><button class="btn" data-act="sheet-close">Batal</button></div>`;
+  box.scrollTop = y;
+}
+function saveRate() {
+  const r = rateDraft, c = CAT[r.cat] || CAT.own;
+  if (c.own && !String(r.name || '').trim()) { toast('Isi nama item dulu'); document.getElementById('rn-' + r.id)?.focus(); return; }
+  if (!(num(r.price) > 0)) { toast('Isi harga dulu'); document.getElementById('rp-' + r.id)?.focus(); return; }
+  if (c.own) r.name = r.name.trim();
+  const i = data.rates.findIndex((x) => x.id === r.id);
+  if (i >= 0) data.rates[i] = r; else data.rates.push(r);
+  persist(true); const back = rateBackToQuote; rateDraft = null; closeSheet();
+  if (back) { showTab('q'); const it = newItem(r); q.items.push(it); renderEditor(); setDirty(); document.getElementById('k-' + it.uid)?.focus(); toast('Harga disimpan dan item ditambah'); return; }
+  if (wizStep) { renderWizard(); toast('Harga disimpan. Tambah lagi, atau tekan Seterusnya.'); return; }
+  keepScroll(renderSettings); toast(i >= 0 ? 'Harga dikemas kini' : 'Harga disimpan');
+}
+const ratePrice = (r) => (num(r.price) ? money0(r.price) + '/' + CU_SHORT[r.unit] : 'Tiada harga');
+function rateList() {
+  const live = data.rates.filter((r) => !r.hidden);
+  if (!live.length) return '<p class="note teal">Belum ada harga. Tekan "+ Tambah harga" untuk mula.</p>';
+  const ORDER = ['dapur_base', 'dapur_wall', 'dapur_tall', 'wardrobe', 'tv', 'kasut', 'panel', 'top', 'splash', 'own'];
+  return GROUPS.map(([g, gl]) => {
+    const rs = live.filter((r) => grpOf(r.cat) === g).sort((a, b) => ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat));
+    if (!rs.length) return '';
+    return `<div><h3>${esc(gl)} <span class="muted">· ${rs.length}</span></h3>${rs.map((r) => { const c = CAT[r.cat] || CAT.own; return `<div class="rec">
+      <div style="min-width:0"><div class="nm">${esc(c.part ? c.part + ' · ' : '')}${esc(rateLabel(r))}</div><div class="sub">${esc(CU[r.unit] || '')}${c.full ? ' · memang full height' : ''}</div></div>
+      <div style="text-align:right"><div class="amt" style="font-size:19px">${esc(ratePrice(r))}</div>${c.fh && num(r.full) ? `<div class="sub">Full height ${esc(money0(r.full))}</div>` : ''}</div>
+      <div class="acts"><button class="btn" data-act="edit-rate" data-id="${esc(r.id)}">Edit</button><button class="btn" data-act="dup-rate" data-id="${esc(r.id)}">Duplicate</button><button class="btn danger" data-act="del-rate" data-id="${esc(r.id)}">Buang</button></div>
+    </div>`; }).join('')}</div>`;
+  }).join('');
+}
+function matSel(r, field, list) {
+  const label = MAT_LABEL[field === 'mat' ? list : field];
+  if (otherOpen[r.id + ':' + field]) return `<label class="f">${label}<input id="mo-${r.id}-${field}" data-rr="${r.id}" data-k="${field}" data-other="${list}" placeholder="Taip material, cth. Aluminium"></label>`;
+  const opts = [...new Set([...MATS[list], ...data.mats[list], ...(r[field] ? [r[field]] : [])])];
+  return `<label class="f">${label}<select data-rr="${r.id}" data-k="${field}">${opts.map((o) => `<option value="${esc(o)}"${o === r[field] ? ' selected' : ''}>${esc(o)}</option>`).join('')}<option value="__other">+ Lain-lain (taip sendiri)…</option></select></label>`;
+}
+function rateRow(r) {
+  const c = CAT[r.cat] || CAT.own, g = grpOf(r.cat), opt = (v, l, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  return `<div class="rrow" data-row="${r.id}">
+    <div class="row sel">
+      <label class="f">Item<select data-rr="${r.id}" data-k="grp">${GROUPS.map(([v, l]) => opt(v, l, g)).join('')}</select></label>
+      ${g === 'dapur' ? `<label class="f">Bahagian<select data-rr="${r.id}" data-k="part">${PARTS.map(([v, l]) => opt(v, l, r.cat.slice(6))).join('')}</select></label>` : ''}
+    </div>
+    <div class="row sel">${c.cab ? matSel(r, 'body', 'body') + matSel(r, 'door', 'door') : c.mat ? matSel(r, 'mat', c.mat)
+      : `<label class="f">Nama item<input id="rn-${r.id}" data-rr="${r.id}" data-k="name" placeholder="cth. Wiring lampu, Plaster ceiling" value="${esc(r.name)}"></label>`}</div>
+    <div class="row">
+      <label class="f">Kira ikut<select data-rr="${r.id}" data-k="unit">${unitsFor(r.cat).map((u) => opt(u, CU[u], r.unit)).join('')}</select></label>
+      <label class="f">Harga${c.fh ? ' standard' : ''} (RM)<input id="rp-${r.id}" data-rr="${r.id}" data-k="price" type="number" inputmode="decimal" min="0" step="1" placeholder="RM" value="${esc(r.price)}"></label>
+      ${c.fh ? `<label class="f">Full height (RM) <span class="opt">(pilihan)</span><input data-rr="${r.id}" data-k="full" type="number" inputmode="decimal" min="0" step="1" placeholder="RM" value="${esc(r.full)}"></label>` : ''}
+    </div>
+    ${c.full ? '<p class="muted">Item ini memang full height.</p>' : ''}
+  </div>`;
+}
+function paySum() { const el = $('#pay-sum'); if (!el) return; const s = data.terms.pay.reduce((a, x) => a + num(x.pct), 0); el.innerHTML = s === 100 ? 'Jumlah: 100% ✓' : `<span class="hint">Jumlah peratus: ${s}%. Mesti 100%.</span>`; }
+$('#settings').addEventListener('input', (e) => {
+  const t = e.target, d = t.dataset;
+  if (d.s) data.settings[d.s] = t.value;
+  else if (d.t) data.terms[d.t] = t.value;
+  else if (d.pay !== undefined) { data.terms.pay[+d.pay][d.k] = d.k === 'pct' ? t.value : t.value; paySum(); }
+  else if (t.id === 'acc-list') data.acc = t.value.split('\n').map((x) => x.trim()).filter(Boolean);
+  else return;
+  persist();
+});
+$('#settings').addEventListener('change', (e) => {
+  if (e.target.id === 'sign-file') { setSign(e.target.files?.[0]); e.target.value = ''; }
+  if (e.target.id === 'import-file') { importData(e.target.files?.[0]); e.target.value = ''; }
+});
+// Gambar tandatangan: kecilkan, buang latar terang, potong ke dakwat, simpan sebagai PNG.
+async function setSign(file) {
+  if (!file) return;
+  let url;
+  try {
+    url = URL.createObjectURL(file);
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 900 / im.width, 500 / im.height), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h), px = d.data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const i = (yy * w + xx) * 4, lum = .3 * px[i] + .59 * px[i + 1] + .11 * px[i + 2];
+      const a = px[i + 3] < 30 ? 0 : Math.max(0, Math.min(255, (175 - lum) * 2.4));
+      px[i] = 15; px[i + 1] = 23; px[i + 2] = 42; px[i + 3] = a;
+      if (a > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+    }
+    if (x1 < 0) { toast('Tak nampak tandatangan dalam gambar. Cuba gambar yang lebih terang.'); return; }
+    cx.putImageData(d, 0, 0);
+    const pad = 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, s2 = Math.min(1, 480 / cw, 200 / ch);
+    const out = document.createElement('canvas'); out.width = Math.max(1, Math.round(cw * s2)); out.height = Math.max(1, Math.round(ch * s2));
+    out.getContext('2d').drawImage(cv, x0, y0, cw, ch, 0, 0, out.width, out.height);
+    data.sign = { img: out.toDataURL('image/png'), w: out.width, h: out.height }; persist(true);
+    renderSettings(); renderPaper(); toast('Tandatangan disimpan');
+  } catch { toast('Gambar tak dapat dibaca. Cuba fail PNG atau JPG.'); }
+  finally { if (url) URL.revokeObjectURL(url); }
+}
+
+// ---------- feedback ----------
+function feedbackText() {
+  const L = licState(), s = data.settings;
+  return `Feedback app Quotation Kabinet\nNama: ${L.name || '-'}\nBisnes: ${s.biz || '-'}\n\n1. Berapa lama masa untuk siapkan quotation pertama?\n\n2. Bahagian mana paling membantu?\n\n3. Bahagian mana mengelirukan / susah?\n\n4. Item atau fungsi apa yang anda mahu ditambah?\n\n5. Skor 1-10, berapa besar kemungkinan anda akan beli app ini? Kenapa?\n`;
+}
+function suggest() {
+  const txt = ($('#suggest-txt')?.value || '').trim(); if (!txt) { toast('Taip cadangan anda dulu'); $('#suggest-txt')?.focus(); return; }
+  const L = licState();
+  window.open(wa(`Cadangan untuk app Quotation Kabinet\nDari: ${L.name || '-'} (${data.settings.biz || '-'})\n\n${txt}`), '_blank', 'noopener');
+}
+
+// ---------- export / import ----------
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+function exportData() {
+  const out = { ...data, exportedAt: new Date().toISOString() };
+  downloadBlob(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), `backup-quotation-${today()}.json`);
+  toast('Backup dimuat turun. Simpan fail ini di tempat selamat.');
+}
+let importArm = false;
+async function importData(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || !Array.isArray(d.quotes) || !d.settings) throw 0;
+    if (!importArm) { importArm = true; toast('Import akan GANTI semua data sekarang. Pilih fail sekali lagi untuk sahkan.'); setTimeout(() => { importArm = false; }, 8000); return; }
+    importArm = false;
+    const keepLic = data.license;
+    data = { ...freshData(), ...d, license: keepLic || d.license || null }; delete data.exportedAt; fixData();
+    persist(true); q = newQuote(); dirty = false; renderSettings(); toast('Data diimport: ' + data.quotes.length + ' quotation');
+  } catch { toast('Fail ini bukan backup yang sah.'); }
+}
+
+// ---------- PDF ----------
+const L1 = (s) => String(s ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x00-\xFF]/g, '');
+function buildPdf() {
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const s = data.settings, c = calc(q), W = 210, M = 15, R = W - M, BOT = 276, LH = 4.4;
+  const INK = [17, 24, 39], MUT = [75, 85, 99], LINE = [203, 208, 214], HEAD = [241, 243, 245];
+  const font = (st, sz, col) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...col); };
+  const money = rm;
+  const right = (t, x, yy) => doc.text(t, x, yy, { align: 'right' });
+  let y = 18;
+  font('bold', 18, INK); doc.text(L1(s.biz || 'Business name'), M, y);
+  font('normal', 9.5, MUT); y += 6;
+  const meta = [...(s.address ? doc.splitTextToSize(L1(s.address), 110) : []), [s.wa && 'Tel: ' + s.wa, s.email && 'Email: ' + s.email].filter(Boolean).join('     '), s.ssm && 'SSM No: ' + s.ssm].filter(Boolean);
+  meta.forEach((m) => { doc.text(L1(m), M, y); y += 4.4; });
+  font('bold', 20, INK); right('Quotation', R, 30);
+  y = Math.max(y, 36) + 1; doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.line(M, y, R, y); y += 7;
+  const ty = y;
+  font('bold', 10, INK); doc.text('To,', M, y); y += 5;
+  font('normal', 10, INK); [q.customer.name, q.customer.area, q.customer.phone && 'Tel: ' + q.customer.phone].filter(Boolean).forEach((t) => { doc.text(L1(t), M, y); y += 4.8; });
+  [['Quotation#', q.no], ['Date:', dmyE(q.date)], ['Valid until:', dmyE(validUntil(q))]].forEach(([k, v], i) => {
+    font('normal', 10, INK); right(L1(v), R, ty + i * 5.5); const vw = doc.getTextWidth(L1(v)); font('bold', 10, INK); right(k, R - vw - 3, ty + i * 5.5); });
+  y = Math.max(y, ty + 3 * 5.5) + 4;
+  font('normal', 10, INK); doc.text('Dear Sir/Mam,', M, y); y += 7;
+  doc.text('Thank you for your valuable inquiry. We are pleased to quote as below:', M, y); y += 6;
+  const X = { n: M + 2, d: M + 10, q: M + 112, p: M + 146, t: R - 2 }, DW = 92;
+  const head = () => { doc.setFillColor(...HEAD); doc.rect(M, y, R - M, 8, 'F'); doc.setDrawColor(...MUT); doc.setLineWidth(.3); doc.line(M, y, R, y); doc.line(M, y + 8, R, y + 8);
+    font('bold', 9, INK); doc.text('#', X.n, y + 5.3); doc.text('DESCRIPTION', X.d, y + 5.3); doc.text('QTY', X.q, y + 5.3, { align: 'center' }); right('PRICE', X.p, y + 5.3); right('TOTAL', X.t, y + 5.3); y += 8; };
+  const need = (h, withHead) => { if (y + h > BOT) { doc.addPage(); y = 18; if (withHead) head(); } };
+  const line = (t, st, sz, col) => { need(LH, true); y += LH; font(st, sz, col); doc.text(t, X.d, y); };
+  const para = (t, st, sz, col) => { font(st, sz, col); doc.splitTextToSize(L1(t), DW).forEach((l) => line(l, st, sz, col)); };
+  head();
+  docRows(q).forEach((r, i) => {
+    need(16, true); y += 6;
+    font('normal', 10, INK); doc.text(String(i + 1), X.n, y); doc.text('1', X.q, y, { align: 'center' }); right(money(r.total), X.p, y); right(money(r.total), X.t, y);
+    font('bold', 10.5, INK); const tl = doc.splitTextToSize(L1(r.title), DW); doc.text(tl[0], X.d, y); tl.slice(1).forEach((t) => line(t, 'bold', 10.5, INK));
+    if (r.intro) para(r.intro, 'normal', 9.5, MUT);
+    r.blocks.forEach((b, bi) => { if (bi) y += 2.6; b.forEach((t) => para(t, 'normal', 9.5, MUT)); });
+    y += 4; doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(...LINE); doc.line(M, y, R, y); doc.setLineDashPattern([], 0);
+  });
+  const tx = M + 95;
+  y += 3; need(c.disc ? 25 : 11);
+  if (c.disc) {
+    font('normal', 10, INK); doc.text('Subtotal', tx + 3, y + 5); right(money(c.sub), X.t, y + 5); y += 6.5;
+    doc.text('Discount' + (q.disc.mode === 'pct' ? ` (${num(q.disc.value)}%)` : ''), tx + 3, y + 5); right('- ' + money(c.disc), X.t, y + 5); y += 7.5;
+  }
+  doc.setFillColor(...HEAD); doc.rect(tx, y, R - tx, 9, 'F'); doc.setDrawColor(...MUT); doc.line(tx, y, R, y); doc.line(tx, y + 9, R, y + 9);
+  font('bold', 11, INK); doc.text('GRAND TOTAL', tx + 3, y + 6.2); right(money(c.total), X.t, y + 6.2); y += 17;
+  const pl = payLabels();
+  need(10 + pl.length * 5); font('bold', 10.5, INK); doc.text('PAYMENT SCHEDULE', M, y); y += 5.5; font('normal', 10, INK);
+  pl.forEach((k, i) => { doc.text(L1(k), M, y); right(money(c.pay[i]), M + 95, y); y += 5; });
+  y += 4;
+  font('normal', 10, INK);
+  const tls = termLines(q).map((t) => doc.splitTextToSize(L1(t), R - M));
+  need(tls.reduce((a, l) => a + l.length * 4.6 + 2.4, 0));
+  tls.forEach((ls) => { doc.text(ls, M, y); y += ls.length * 4.6 + 2.4; });
+  if (data.terms.closing) { y += 1; need(6); doc.text(L1(data.terms.closing), M, y); }
+  y += 11;
+  const sg = data.sign, sw = sg ? Math.min(45, 20 * sg.w / sg.h) : 0, sh = sg ? sw * sg.h / sg.w : 14;
+  need(Math.max(22, sh + 18));
+  const by = y, bank = [['Acc Name', s.bankHolder], ['Acc No', s.bankAcct], ['Bank Name', s.bankName]].filter(([, v]) => v && String(v).trim());
+  if (bank.length) { font('bold', 10.5, INK); doc.text('PAYMENT INSTRUCTIONS', M, y); font('normal', 9.5, INK); let py = y + 5; bank.forEach(([k, v]) => { doc.text(L1(k + ' : ' + v), M, py); py += 4.4; }); }
+  font('bold', 10.5, INK); right(L1('For, ' + String(s.biz || '').toUpperCase()), R, by);
+  let sy = by + 4;
+  if (sg) { try { doc.addImage(sg.img, 'PNG', R - sw - 6, sy, sw, sh); } catch {} sy += sh + 3; }
+  else { sy += 14; doc.setDrawColor(...MUT); doc.line(R - 55, sy, R, sy); sy += 3; }
+  font('normal', 9.5, INK); right('AUTHORIZED SIGNATURE', R, sy + 2);
+  const n = doc.getNumberOfPages();
+  for (let pg = 1; pg <= n; pg++) { doc.setPage(pg); font('normal', 9, [140, 146, 154]); right(`Page ${pg} of ${n}`, R, 289); }
+  return doc.output('blob');
+}
+function makePdf() {
+  if (locked()) { toast('Tempoh percubaan tamat. Masukkan kod baru dalam Tetapan.'); return; }
+  if (!data.settings.biz.trim()) { toast('Isi nama syarikat dalam Tetapan dulu'); showTab('s'); return; }
+  if (!q.customer.name.trim()) { toast('Isi nama pelanggan dulu'); $('#c-name')?.focus(); return; }
+  if (!q.items.some((it) => lineTotal(it) > 0)) { toast('Isi sekurang-kurangnya satu kabinet (panjang + harga)'); return; }
+  const noH = q.items.find(missingH); if (noH) { toast('Isi tinggi (kaki) untuk ' + itemTitle(noH)); document.getElementById('g-' + noH.uid)?.focus(); return; }
+  const bad = q.items.find(missingRate); if (bad) { toast('Taip harga sekaki untuk ' + itemTitle(bad)); document.getElementById('r-' + bad.uid)?.focus(); return; }
+  if (Math.round(data.terms.pay.reduce((a, x) => a + num(x.pct), 0)) !== 100) { toast('Jadual bayaran mesti jumlah 100% (Tetapan > Terma)'); return; }
+  if (!window.jspdf) { toast('Pembina PDF tak dapat dimuat. Semak internet dan muat semula.'); return; }
+  if (!save(true)) return;
+  try {
+    const blob = buildPdf();
+    const name = `${q.no} ${q.customer.name}`.replace(/[^\w\- .]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) + '.pdf';
+    downloadBlob(blob, name);
+    toast('PDF sedia · ' + q.no + '. Hantar kepada pelanggan, dan tukar status ke "Dihantar".');
+  } catch { toast('PDF tak dapat dibuat. Cuba lagi.'); }
+}
+
+// ---------- gate / aktivasi ----------
+function renderGate(msg) {
+  $('#gate').innerHTML = `
+    <h1>Quotation Kabinet</h1>
+    <p class="muted" style="font-size:15px">Buat quotation kabinet dalam 1 minit, terus jadi PDF dari phone.</p>
+    ${msg ? `<p class="note bad">${esc(msg)}</p>` : ''}
+    <section class="panel stack">
+      <h2>Aktifkan app <small>versi percubaan</small></h2>
+      <label class="f">Kod aktivasi<input id="code-g" class="code-in" autocomplete="off" autocapitalize="characters" placeholder="NAMA-YYMMDD-XXXXXXXX"></label>
+      <details><summary>Terma percubaan (ringkas)</summary><ol>
+        <li>Percubaan percuma untuk tempoh yang tertera pada kod. Selepas tamat, rekod boleh dilihat tetapi quotation baru tidak boleh dibuat.</li>
+        <li>Satu kod untuk satu perniagaan. Kod tidak boleh dikongsi atau dijual.</li>
+        <li>Anda bersetuju memberi <b>maklum balas dalam 7 hari pertama</b>.</li>
+        <li>Data anda disimpan dalam peranti anda sendiri dan milik anda. Buat backup (Export) secara berkala.</li>
+        <li>App ini alat bantu. Semak harga dan jumlah sebelum hantar kepada pelanggan.</li>
+        <li>App, reka bentuk dan kod adalah milik The Tookang Kabinet. Tidak boleh disalin atau dijual semula.</li>
+      </ol></details>
+      <label class="acc" style="border-radius:12px"><input type="checkbox" id="agree"> Saya setuju dengan terma percubaan</label>
+      <div class="btns"><button class="btn primary" data-act="activate" data-from="g">Aktifkan</button>
+        <a class="btn wa" target="_blank" rel="noopener" href="${esc(wa('Salam, saya nak cuba app Quotation Kabinet.\nNama:\nNama bisnes:\nKawasan:'))}">Minta kod (WhatsApp)</a></div>
+    </section>`;
+}
+function activate(from) {
+  const input = $(from === 'g' ? '#code-g' : '#code-s'), raw = input?.value || '';
+  if (from === 'g' && !$('#agree')?.checked) { toast('Tick "Saya setuju" dulu'); return; }
+  const p = parseCode(raw);
+  if (!p) { toast('Kod tidak sah. Semak semula ejaan kod.'); input?.focus(); return; }
+  if (p.end < Date.now()) { toast('Kod ini sudah tamat tempoh.'); return; }
+  data.license = { code: p.code, activatedAt: data.license?.activatedAt && parseCode(data.license.code)?.name === p.name ? data.license.activatedAt : Date.now(), agreedAt: Date.now() };
+  persist(true); boot(); toast('App diaktifkan · sah sehingga ' + dateTxt(p.end));
+}
+function renderBanner() {
+  const el = $('#banner'), L = lic;
+  if (!L.ok) { el.innerHTML = ''; return; }
+  if (L.expired) { el.innerHTML = `<p class="note bad" style="margin-bottom:16px">Tempoh percubaan anda telah tamat pada ${dateTxt(L.end)}. Rekod masih boleh dilihat. Untuk teruskan, <a href="${esc(wa('Salam, tempoh percubaan app Quotation Kabinet saya dah tamat. Saya nak teruskan.\nNama: ' + L.name))}" target="_blank" rel="noopener">hubungi kami</a> dan masukkan kod baru dalam Tetapan.</p>`; return; }
+  if (L.dayNo <= 7) { el.innerHTML = `<p class="note teal" style="margin-bottom:16px">Hari ${L.dayNo} daripada 7 untuk bagi feedback. <a href="${esc(wa(feedbackText()))}" target="_blank" rel="noopener">Hantar feedback</a> bila dah cuba.</p>`; return; }
+  if (L.daysLeft <= 3) { el.innerHTML = `<p class="note" style="margin-bottom:16px">Percubaan tamat dalam ${L.daysLeft} hari (${dateTxt(L.end)}).</p>`; return; }
+  el.innerHTML = '';
+}
+// ---------- wizard kali pertama ----------
+// Muncul sekali lepas aktifkan app. 3 langkah: syarikat → harga → bank. Boleh "Isi kemudian" bila-bila.
+let wizStep = 0;   // 0 = tutup, 1..3 = langkah
+const needWizard = () => !data.setupAt && !(setupDone().biz && setupDone().prices);
+function renderWizard() {
+  const s = data.settings, live = data.rates.filter((r) => !r.hidden);
+  const f = (k, l, ph = '', type = 'text', extra = '') => `<label class="f">${l}<input data-ws="${k}" id="ws-${k}" type="${type}" ${extra} placeholder="${esc(ph)}" value="${esc(s[k])}"></label>`;
+  const bar = `<div class="wz-steps" aria-label="Langkah ${wizStep} daripada 3">${[1, 2, 3].map((n) => `<span class="${n <= wizStep ? 'on' : ''}"></span>`).join('')}</div>`;
+  const nav = (next, label) => `<div class="btns">${wizStep > 1 ? '<button class="btn" data-act="wiz-back">← Balik</button>' : ''}<button class="btn primary" data-act="${next}" style="flex:1">${label}</button></div>`;
+  let body = '';
+  if (wizStep === 1) body = `
+    <section class="panel stack">
+      <h2>Maklumat syarikat <small>langkah 1 / 3</small></h2>
+      <p class="muted">Ini keluar di kepala setiap quotation.</p>
+      ${f('biz', 'Nama bisnes *', 'cth. Kabinet Jaya Enterprise')}
+      ${f('wa', 'Telefon / WhatsApp *', 'cth. 012-345 6789', 'tel')}
+      ${f('address', 'Alamat', 'cth. No 1, Jalan ..., Klang')}
+      ${f('ssm', 'No. SSM', 'pilihan')}
+      ${nav('wiz-next', 'Seterusnya →')}
+    </section>`;
+  else if (wizStep === 2) body = `
+    <section class="panel stack">
+      <h2>Harga anda <small>langkah 2 / 3</small></h2>
+      <p class="muted">Masukkan harga yang anda selalu guna. Contoh: wall unit body melamine + pintu melamine, RM250 sekaki. Boleh tambah banyak, dan boleh ubah kemudian dalam Tetapan.</p>
+      ${live.length ? `<div class="wz-list">${live.map((r) => { const c = CAT[r.cat] || CAT.own; return `<div class="wz-item"><span>${esc(c.part ? c.part + ' · ' : '')}${esc(rateLabel(r))}</span><b>${esc(ratePrice(r))}</b></div>`; }).join('')}</div>` : '<p class="note teal">Belum ada harga lagi.</p>'}
+      <div class="btns"><button class="btn${live.length ? '' : ' primary'}" data-act="wiz-rate" style="flex:1">+ Tambah harga kabinet / material</button></div>
+      <div class="btns"><button class="btn" data-act="wiz-rate" data-cat="own" style="flex:1">+ Item sendiri (ceiling, wiring, dll)</button></div>
+      ${nav('wiz-next', 'Seterusnya →')}
+    </section>`;
+  else body = `
+    <section class="panel stack">
+      <h2>Akaun bank <small>langkah 3 / 3 · pilihan</small></h2>
+      <p class="muted">Keluar di bahagian bayaran dalam PDF, supaya pelanggan tahu nak bank in ke mana. Boleh isi kemudian.</p>
+      ${f('bankName', 'Bank', 'cth. Maybank')}
+      ${f('bankHolder', 'Nama akaun')}
+      ${f('bankAcct', 'No. akaun', 'taip no. akaun', 'text', 'inputmode="numeric" autocomplete="off"')}
+      ${nav('wiz-done', 'Siap · mula buat quotation')}
+    </section>`;
+  $('#wiz').innerHTML = `<h1>Jom setup</h1><p class="muted" style="font-size:15px">3 langkah ringkas, lebih kurang 3 minit. Lepas ni terus boleh buat quotation.</p>${bar}${body}
+    <button class="wz-skip" data-act="wiz-skip">Isi kemudian, terus ke app</button>`;
+}
+function openWizard(step) { wizStep = step || 1; $('#app').hidden = true; $('#gate').hidden = true; $('#wiz').hidden = false; renderWizard(); window.scrollTo(0, 0); }
+function closeWizard() { wizStep = 0; data.setupAt = Date.now(); persist(true); $('#wiz').hidden = true; $('#app').hidden = false; showTab('q'); }
+function wizNext() {
+  const s = data.settings;
+  if (wizStep === 1) {
+    if (!s.biz.trim()) { toast('Isi nama bisnes dulu'); $('#ws-biz')?.focus(); return; }
+    if (!s.wa.trim()) { toast('Isi no. telefon dulu'); $('#ws-wa')?.focus(); return; }
+  }
+  if (wizStep === 2 && !data.rates.some((r) => !r.hidden && num(r.price) > 0)) { toast('Tambah sekurang-kurangnya satu harga dulu'); return; }
+  wizStep++; renderWizard(); window.scrollTo(0, 0); $('#wiz input, #wiz .btn.primary')?.focus();
+}
+$('#wiz').addEventListener('input', (e) => { const k = e.target.dataset.ws; if (k) { data.settings[k] = e.target.value; persist(); } });
+
+function boot() {
+  lic = licState();
+  if (!lic.ok) { $('#app').hidden = true; $('#gate').hidden = false; renderGate(data.license?.code ? 'Kod yang tersimpan tidak sah. Masukkan kod baru.' : ''); return; }
+  $('#gate').hidden = true; $('#app').hidden = false;
+  $('#lic-chip').innerHTML = lic.expired ? '<span class="chip bad">Percubaan tamat</span>' : `<span class="chip ok">Percubaan · ${Math.max(0, lic.daysLeft)} hari lagi</span>`;
+  renderBanner();
+  if (!q) q = newQuote();
+  if (needWizard() && !lic.expired) { openWizard(wizStep || 1); return; }
+  $('#wiz').hidden = true;
+  showTab(tab);
+}
+
+// ---------- mula ----------
+load();
+if (!canStore) toast('Browser ini tak benarkan simpan data. Guna Chrome atau Safari biasa (bukan mod peribadi).');
+boot();
+</script>
+</body>
+</html>
