@@ -1,0 +1,1861 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quotation">
+<meta name="theme-color" content="#123D24">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<title>Quotation Kabinet · Pilot v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: workshop order book. Form on the left, a paper quotation on the right (stacked on phone), sticky total bar at the bottom. */
+:root {
+  /* Warna asas: hijau gelap + oak. */
+  --bg: #F3EFE6; --surface: #FFFDF8; --sunk: #EAE3D5; --ink: #16201A; --muted: #5E665F; --line: #E2DACB;
+  --teal: #123D24; --teal-soft: #E1EBE3; --wood: #B9853E; --wood-soft: #F3E6CF; --danger: #B2432F; --ok: #2E7D4F; --warn: #A66A0F;
+  --g: #123D24; --oak: #D9A55B; --cream: #F6EEDC; --navh: 0px;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171A18; --surface: #212523; --sunk: #2A2F2C; --ink: #ECE7DE; --muted: #A4A79F; --line: #383D39;
+  --teal: #6DBE8C; --teal-soft: #1C3326; --wood: #D9A55B; --wood-soft: #3B2E22; --danger: #E2735E; --ok: #6CC08E; --warn: #E0A64B; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171A18; --surface: #212523; --sunk: #2A2F2C; --ink: #ECE7DE; --muted: #A4A79F; --line: #383D39;
+  --teal: #6DBE8C; --teal-soft: #1C3326; --wood: #D9A55B; --wood-soft: #3B2E22; --danger: #E2735E; --ok: #6CC08E; --warn: #E0A64B; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 120px; }
+/* Header jalur hijau dengan logo (konsep A) */
+header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; background: var(--g); color: var(--cream); border-radius: 18px; padding: 12px 16px; border-bottom: 3px solid var(--oak); }
+header.top img { width: 46px; height: 46px; border-radius: 50%; flex: none; display: block; }
+.brand { display: grid; gap: 2px; min-width: 0; }
+.brand h1 { font: 800 26px/1 var(--display); margin: 0; letter-spacing: .04em; text-transform: uppercase; color: var(--cream); }
+.brand span { color: #BFD0C4; font-size: 12.5px; }
+nav.tabs { display: flex; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 12px; }
+nav.tabs button { border: 0; background: transparent; color: var(--muted); font: 600 14px var(--body); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+nav.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 22px; align-items: start; }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.stack { display: grid; gap: 16px; }
+h2 { font: 700 21px/1.1 var(--display); letter-spacing: .02em; text-transform: uppercase; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h2 small { font: 500 13px var(--body); text-transform: none; letter-spacing: 0; color: var(--muted); }
+label.f { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0; }
+label.f .opt { font-weight: 400; }
+input, select { font: 500 15px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; width: 100%; min-width: 0; }
+/* iPhone: kotak tarikh ada lebar minimum sendiri dan terkeluar dari grid. Paksa ikut lebar lajur. */
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; min-height: 44px; text-align: left; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.f { min-width: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.accs { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.acc input { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--teal); }
+input.need { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--bg)); }
+.row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.row.sel { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+.item { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--bg); }
+.item-head { display: flex; gap: 8px; align-items: end; }
+/* Nombor item + kad lipat (konsep A) */
+.num { width: 26px; height: 26px; border-radius: 8px; background: var(--g); color: var(--cream); font: 800 12px var(--body); display: grid; place-items: center; flex: none; }
+.item-head .num { align-self: end; margin-bottom: 9px; }
+.item.open { border-color: var(--oak); box-shadow: 0 0 0 2px color-mix(in srgb, var(--oak) 30%, transparent); }
+.item.mini { padding: 0; background: var(--surface); }
+.mc { all: unset; box-sizing: border-box; width: 100%; display: flex; gap: 10px; align-items: center; padding: 11px 12px; cursor: pointer; border-radius: 14px; }
+.mc:focus-visible { outline: 2px solid var(--teal); }
+.mc .t { flex: 1; min-width: 0; display: grid; gap: 1px; } .mc .t b { font-size: 14.5px; }
+.mc .t small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.mc .p { font: 800 17px var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chev { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.x .chev { stroke: currentColor; }
+/* Butang pilihan body/pintu/top (konsep C) */
+.f > .fl { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.cp { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 600 14px var(--body); padding: 9px 13px; border-radius: 11px; cursor: pointer; }
+.cp.on { background: var(--g); border-color: var(--oak); color: var(--cream); }
+.cp small { font-weight: 700; color: var(--wood); } .cp.on small { color: var(--oak); }
+.accw { display: grid; gap: 8px; }
+/* Rekod: bayaran */
+.paybar { grid-column: 1 / -1; display: grid; gap: 4px; }
+.paybar .pb, .stat .pb { height: 8px; border-radius: 99px; background: var(--sunk); overflow: hidden; } .paybar .pb i, .stat .pb i { display: block; height: 100%; background: var(--oak); border-radius: 99px; }
+.paybar small { color: var(--muted); font-size: 12.5px; }
+.btn.paybtn { background: var(--oak); border-color: var(--oak); color: #123D24; font-weight: 800; }
+.btn.paybtn.on { background: var(--g); border-color: var(--g); color: var(--cream); }
+.btn.scanbtn { background: var(--g); border-color: var(--g); color: var(--cream); font-weight: 800; text-align: center; cursor: pointer; }
+.btn.scanbtn small { font-weight: 600; color: var(--oak); }
+.btn.scanbtn.busy { opacity: .6; pointer-events: none; }
+.paygo { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: color-mix(in srgb, var(--oak) 18%, var(--surface)); border: 1px solid var(--oak); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; }
+.paybox { grid-column: 1 / -1; display: grid; gap: 10px; padding: 12px; border: 1px solid var(--oak); border-radius: 14px; background: var(--bg); }
+.payrow { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.payrow > div { flex: 1; display: grid; } .payrow small { color: var(--muted); font-size: 12px; }
+.pf img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; display: block; border: 1px solid var(--line); }
+.pf { font-size: 13px; font-weight: 600; color: var(--teal); white-space: nowrap; }
+.paysum { display: flex; justify-content: space-between; font-size: 14px; }
+.payform { display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+.lnk.confirm { color: #fff; background: var(--danger); border-radius: 6px; padding: 2px 6px; text-decoration: none; }
+.accg { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+.prow .sc { display: block; font-size: 11.5px; color: var(--muted); }
+.accx { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 8px; padding: 8px; border: 1px dashed var(--line); border-radius: 12px; }
+.accx input:first-child { grid-column: 1 / -1; }
+.item-head label { flex: 1; }
+.item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.item-foot b { font: 700 20px var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.hint { color: var(--warn); font-weight: 600; }
+.x { border: 1px solid var(--line); background: var(--surface); color: var(--muted); width: 42px; height: 42px; border-radius: 10px; font-size: 20px; line-height: 1; cursor: pointer; flex: none; }
+.x:hover { color: var(--danger); border-color: var(--danger); }
+.extra { display: grid; grid-template-columns: minmax(0, 1fr) 96px 42px; gap: 8px; align-items: end; }
+.extra .xto { grid-column: 1 / -1; }
+.prows { display: grid; gap: 0; margin-top: 4px; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: end; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.prow > span { font-size: 14px; align-self: center; min-width: 0; }
+.prow label { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); }
+.prow input { width: 84px; }
+@media (max-width: 420px) { .prow { grid-template-columns: 1fr 1fr; } .prow > span { grid-column: 1 / -1; } .prow input { width: 100%; } }
+.prow.one { grid-template-columns: minmax(0, 1fr) 104px; } .prow.one > span { grid-column: auto; } .prow.one input { width: 100%; }
+.sub-h { font-size: 15px; margin: 16px 0 4px; } .sub-h small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.cust { display: grid; grid-template-columns: minmax(0, 1fr) 96px 42px; gap: 8px; align-items: end; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.cust .cn { grid-column: 1 / -1; }
+.logobox { display: flex; gap: 12px; align-items: center; }
+.logobox img { width: 72px; height: 72px; border-radius: 12px; flex: none; }
+.logobox div { display: grid; gap: 2px; font-size: 13px; } .logobox span { color: var(--muted); font-size: 12.5px; }
+.two-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prow.pv { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+.prow.pv > span { grid-column: auto; }
+.prow.pv b { font-size: 14px; text-align: right; white-space: nowrap; } .prow.pv b small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.btn.sm { padding: 6px 12px; font-size: 13px; min-height: 0; }
+.padd { margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; display: grid; gap: 8px; }
+.lnk { background: none; border: 0; padding: 0 0 0 4px; color: #B4432F; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.prow-h { font-size: 12.5px; font-weight: 700; margin-top: 12px; }
+.pnote { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+.extra + .extra { border-top: 1px dashed #D1D5DB; padding-top: 10px; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 14px var(--body); padding: 10px 14px; border-radius: 10px; cursor: pointer; }
+.btn:hover { border-color: var(--teal); }
+.btn.add { border-style: dashed; color: var(--teal); width: 100%; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+/* Butang Share PDF (lepas simpan): oak, paling menonjol */
+#btn-save.primary { background: var(--oak); border-color: var(--oak); color: #123D24; font-weight: 800; }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.seg { display: inline-flex; background: var(--sunk); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: transparent; font: 600 13px var(--body); color: var(--muted); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--body); padding: 4px 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+#settings input[readonly] { background: var(--sunk); border-color: transparent; cursor: default; }
+#settings input[readonly]:focus { outline: none; box-shadow: none; }
+.st-Draft { color: var(--muted); } .st-Dihantar { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.st-Deal { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); } .st-Takjadi { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.dirty { color: var(--warn); font-size: 12.5px; font-weight: 600; }
+/* paper preview */
+.paper-wrap { position: sticky; top: 14px; }
+.paper { background: #FFFFFF; color: #1E2320; border-radius: 6px; box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 20px 40px -24px rgba(40,30,20,.45); font-size: 11.5px; line-height: 1.4; overflow: hidden; }
+/* Header C2 (30 Nov 2026): jalur hijau logo + nama/detail, kemudian jalur QUOTATION kiri / nombor kanan. */
+.paper { position: relative; }
+.paper .ph { background: #123D24; color: #F6EEDC; padding: 9px 20px; display: flex; gap: 12px; align-items: center; }
+.paper .ph img { width: 56px; height: 56px; flex: none; display: block; }
+.paper .biz { font: 700 15px/1.15 var(--body); color: #F6EEDC; letter-spacing: .03em; text-transform: uppercase; }
+.paper .meta { color: #D7E3DA; font-size: 9.5px; line-height: 1.35; margin-top: 3px; white-space: pre-line; overflow-wrap: anywhere; }
+.paper .qbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #123D24; color: #F6EEDC; border-top: 3px solid #D9A55B; padding: 5px 20px; }
+.paper .qbar b { letter-spacing: .3em; font-size: 12px; }
+.paper .qbar span { color: #D9A55B; font-weight: 700; letter-spacing: .05em; }
+.paper .wm { position: absolute; left: 50%; top: 52%; width: 60%; transform: translate(-50%, -50%); opacity: .05; pointer-events: none; }
+.paper .tag { text-align: center; font-weight: 700; letter-spacing: .14em; font-size: 9.5px; color: #123D24; background: #F6EEDC; padding: 7px; }
+.paper .to { display: flex; justify-content: space-between; gap: 10px; }
+.paper .kv { text-align: right; white-space: nowrap; }
+.paper .sig { min-height: 44px; display: flex; justify-content: flex-end; align-items: center; margin: 4px 0; }
+.paper .sig img { max-height: 48px; max-width: 150px; }
+.signbox { min-height: 90px; border: 1px dashed var(--line); border-radius: 12px; background: #FFFFFF; display: grid; place-items: center; color: #8A8D86; font-size: 13px; padding: 10px; }
+.signbox img { max-height: 110px; max-width: 100%; }
+.paper .pb { padding: 16px 20px 20px; display: grid; gap: 12px; }
+.paper .lbl { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: #A8703F; text-transform: uppercase; }
+.paper table { width: 100%; border-collapse: collapse; }
+.paper th { background: #F1F3F5; color: #111827; border-top: 1px solid #4B5563; border-bottom: 1px solid #4B5563; text-align: left; font-size: 9.5px; letter-spacing: .06em; padding: 6px 8px; }
+.paper th:last-child, .paper td:last-child { text-align: right; white-space: nowrap; }
+.paper td { border-bottom: 1px solid #E5DDD0; padding: 7px 8px; vertical-align: top; font-variant-numeric: tabular-nums; }
+.paper td .t { font-weight: 700; } .paper td .s { color: #5E625C; font-size: 10.5px; }
+.paper tr.ar td { background: #F7F4EE; font-weight: 700; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #111827; border-bottom: 1px solid #4B5563; }
+.paper tr.as td { font-weight: 700; border-bottom: 1px solid #4B5563; }
+.paper .tot { margin-left: auto; width: 62%; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
+.paper .tot div { display: flex; justify-content: space-between; }
+.paper .tot .big { background: #F1F3F5; color: #111827; border-top: 1px solid #4B5563; border-bottom: 1px solid #4B5563; padding: 7px 9px; border-radius: 4px; font-weight: 700; font-size: 13px; margin-top: 3px; }
+.paper ul { margin: 4px 0 0; padding-left: 16px; }
+.paper .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.paper .empty { color: #8A8D86; font-style: italic; }
+.wm { color: var(--muted); font-size: 12.5px; margin-top: 8px; text-align: center; }
+/* bottom bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.bar .in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bar .sum { flex: 1; min-width: 140px; }
+.bar .sum small { display: block; color: var(--muted); font-size: 12px; }
+.bar .sum b { font: 800 26px/1 var(--display); font-variant-numeric: tabular-nums; }
+/* records */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.stat small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.stat-col { grid-column: 1 / -1; display: grid; gap: 6px; }
+.stat b { display: block; font: 800 28px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.rec { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.rec:last-child { border-bottom: 0; }
+.rec .no { font: 700 13px var(--body); color: var(--teal); }
+.rec .nm { font-weight: 600; overflow-wrap: anywhere; }
+.rec .sub { color: var(--muted); font-size: 12.5px; }
+.rec .amt { font: 800 22px var(--display); text-align: right; font-variant-numeric: tabular-nums; }
+.rec .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rec .acts select { width: auto; padding: 7px 9px; font-size: 13px; }
+.rec .acts .btn { padding: 7px 12px; font-size: 13px; }
+.btn.danger { color: var(--danger); }
+.btn.danger.confirm { background: var(--danger); border-color: var(--danger); color: #fff; }
+.note { background: var(--wood-soft); color: var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 9; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: up .2s ease-out; } @keyframes up { from { opacity: 0; transform: translate(-50%, 8px); } } }
+[hidden] { display: none !important; }
+/* shell: menu atas di phone, sidebar kiri di skrin besar */
+.wrap { max-width: 1320px; }
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.content { min-width: 0; }
+nav.tabs { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { white-space: nowrap; flex: none; }
+/* Tab dua baris (Senarai/Harga, Tetapan/Syarikat) supaya menu tak panjang */
+nav.tabs { align-items: stretch; }
+nav.tabs button.two { line-height: 1.1; padding-top: 4px; padding-bottom: 4px; }
+#btn-save { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+nav.tabs .ti { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+nav.tabs button { display: inline-flex; align-items: center; gap: 7px; }
+nav.tabs .ls { display: none; }
+/* Phone: menu pindah ke bawah skrin dengan icon (konsep A) */
+@media (max-width: 760px) {
+  :root { --navh: 62px; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; border-radius: 0; background: var(--g); padding: 6px max(4px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; overflow: visible; }
+  nav.tabs button, nav.tabs button.two { flex-direction: column; gap: 3px; padding: 5px 2px; font-size: 10.5px; font-weight: 600; color: #9FB5A7; border-radius: 10px; line-height: 1.1; position: relative; }
+  nav.tabs button[aria-selected="true"] { background: rgba(255,255,255,.08); color: var(--oak); box-shadow: none; }
+  nav.tabs .ti { width: 21px; height: 21px; }
+  nav.tabs .lb { display: none; } nav.tabs .ls { display: inline; }
+  nav.tabs #tab-h .lb, nav.tabs #tab-l .lb, nav.tabs #tab-r .lb { display: inline; }
+  nav.tabs .n { position: absolute; top: 1px; right: 50%; margin: 0 -22px 0 0; min-width: 16px; line-height: 16px; font-size: 10px; padding: 0 4px; }
+  .bar { bottom: calc(var(--navh) + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px; }
+  .wrap { padding-bottom: 190px; }
+  .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  .bar .lb { display: none; }
+  .bar .in { flex-wrap: nowrap; gap: 8px; } .bar .sum { min-width: 0; } .bar .sum b { font-size: 23px; }
+  .bar .btn { padding: 10px 12px; }
+  .bar .dirty { display: none; }
+}
+nav.tabs .n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: var(--wood); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+@media (min-width: 1100px) {
+  .shell { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: start; }
+  nav.tabs { flex-direction: column; position: sticky; top: 14px; padding: 6px; }
+  nav.tabs button { text-align: left; padding: 11px 14px; font-size: 15px; }
+  nav.tabs button.two { line-height: inherit; padding: 11px 14px; } nav.tabs button.two br { display: none; }
+  nav.tabs button[aria-selected="true"] { color: var(--g); } nav.tabs button[aria-selected="true"] .ti { color: var(--wood); }
+}
+/* utama */
+.quick { display: flex; gap: 10px; flex-wrap: wrap; }
+.mini { display: grid; gap: 8px; }
+.mini .it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mini .it:last-child { border-bottom: 0; }
+.mini .t1 { font-weight: 600; overflow-wrap: anywhere; }
+.mini .t2 { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; grid-column: 1 / -1; }
+.two-col { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+/* leads */
+.lfil { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.lfil input { flex: 1 1 200px; width: auto; }
+.lfil select { flex: 0 1 170px; width: auto; }
+.lstat { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.lstat button { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: left; cursor: pointer; color: var(--ink); font: inherit; display: grid; }
+.lstat button b { font: 800 24px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.lstat button span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.lstat button[aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.llist { display: grid; gap: 12px; }
+.lcard { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--muted); border-radius: 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.lcard * { min-width: 0; }
+.lcard.hot { border-left-color: var(--danger); } .lcard.mid { border-left-color: var(--warn); } .lcard.closed { opacity: .7; }
+.lcard .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.lcard .rank { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; background: var(--sunk); }
+.lcard .handle { font-weight: 700; word-break: break-all; }
+.lcard .meta { color: var(--muted); font-size: 12.5px; }
+.lcard p { margin: 0; overflow-wrap: anywhere; }
+.lcard .reply { background: var(--sunk); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.lcard .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: block; margin-bottom: 4px; }
+.lcard .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.lcard .acts .btn, .lcard .acts a.btn { padding: 8px 12px; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; }
+.lcard .sts { display: flex; gap: 6px; flex-wrap: wrap; }
+.lcard .sts button { font: 600 12.5px var(--body); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.lcard .sts button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.lcard .sts button[data-s="deal"][aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+.lcard .sts button[data-s="lost"][aria-pressed="true"] { background: var(--danger); border-color: var(--danger); }
+.lcard textarea { font: 500 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; resize: vertical; min-height: 44px; }
+.lcard .saved { font-size: 12px; color: var(--muted); min-height: 1em; }
+.empty-box { text-align: center; color: var(--muted); padding: 28px 12px; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+.nologo { width: 64px; height: 64px; border-radius: 14px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 12px; font-weight: 700; flex: none; }
+.mini .it.setup { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.gate { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; padding: 16px; overflow: auto; }
+.gate .card { max-width: 420px; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; gap: 14px; }
+.gate h2 { font: 800 28px/1.05 var(--display); margin: 0; text-transform: uppercase; color: var(--teal); }
+.gate p { margin: 0; }
+.gate input#g-code { text-transform: uppercase; letter-spacing: .5px; }
+.gate .ck { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.gate .ck input { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <img id="hd-logo" alt="">
+    <div class="brand"><h1 id="hd-biz">Quotation Kabinet</h1><span id="whoami">Pilot v2</span></div>
+  </header>
+
+  <div class="shell">
+  <nav class="tabs" role="tablist" aria-label="Menu">
+    <button role="tab" id="tab-h" aria-selected="false" data-tab="h"><svg class="ti" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span class="lb">Utama</span></button>
+    <button role="tab" id="tab-q" aria-selected="true" data-tab="q"><svg class="ti" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="lb">Quotation</span><span class="ls">Quote</span></button>
+    <button role="tab" id="tab-r" aria-selected="false" data-tab="r"><svg class="ti" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg><span class="lb">Rekod</span></button>
+    <button role="tab" id="tab-p" aria-selected="false" data-tab="p" class="two"><svg class="ti" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="lb">Senarai <br>Harga</span><span class="ls">Harga</span></button>
+    <button role="tab" id="tab-s" aria-selected="false" data-tab="s" class="two"><svg class="ti" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><span class="lb">Tetapan <br>Syarikat</span><span class="ls">Syarikat</span></button>
+  </nav>
+  <div class="content">
+
+  <main id="view-h" hidden><div class="stack" id="home"></div></main>
+
+  <main id="view-l" hidden>
+    <div class="lstat" id="lstat" role="group" aria-label="Tapis ikut status"></div>
+    <div class="lfil">
+      <input id="lq" type="search" placeholder="Cari nama, lokasi atau isi post" aria-label="Cari lead">
+      <select id="lrank" aria-label="Tapis ikut rank"><option value="">Semua rank</option><option value="hot">🔥 Panas</option><option value="mid">🟡 Sederhana</option><option value="low">⚪ Lemah</option></select>
+    </div>
+    <div class="llist" id="llist"><div class="empty-box">Memuatkan lead…</div></div>
+  </main>
+
+  <main id="view-q" class="grid">
+    <div class="stack" id="editor"></div>
+    <aside class="paper-wrap"><div class="paper" id="paper"></div><p class="wm">Pratonton. PDF sebenar ikut susun atur yang sama.</p></aside>
+  </main>
+
+  <main id="view-r" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="lstat" id="rstat" role="group" aria-label="Tapis quotation ikut status"></div>
+    <section class="panel"><h2>Semua quotation <small id="rec-count"></small></h2><div id="records"></div></section>
+  </main>
+
+  <main id="view-p" hidden>
+    <section class="panel stack" id="prices"></section>
+  </main>
+  <main id="view-s" hidden>
+    <section class="panel stack" id="settings"></section>
+  </main>
+  </div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="sum"><small id="bar-label">Jumlah quotation</small><b id="bar-total">RM 0.00</b></div>
+    <span class="dirty" id="dirty" hidden>Belum disimpan</span>
+    <button class="btn" id="btn-new" data-act="new">Baru</button>
+    <button class="btn" id="btn-save" data-act="save">Simpan</button>
+    <button class="btn" id="btn-pdf" data-act="pdf"><span class="lb">Download </span>PDF</button>
+  </div>
+</div>
+<div class="gate" id="gate" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+// ---------- catalogue (harga sekaki) ----------
+// Kabinet: harga ikut gabungan "body/pintu". Gabungan tiada dalam senarai = taip harga sendiri.
+const KITCHEN = {};
+const CAT = {
+  dapur_bawah: { label: 'Kabinet Dapur (Base Unit)', en: 'Base Unit Cabinet', rates: KITCHEN, kitchen: true },
+  dapur_atas:  { label: 'Kabinet Dapur (Wall Unit)', en: 'Wall Unit Cabinet', rates: KITCHEN, kitchen: true, wall: true },
+  // rates = harga full height; std = harga standard height (bila kotak "Full height" tak ditick)
+  tall:        { label: 'Tall Unit',              en: 'Tall Unit Cabinet', intro: 'tall unit cabinet', rates: {}, std: {}, full: true },
+  fridge:      { label: 'Fridge Unit',            en: 'Fridge Unit Cabinet', intro: 'fridge unit cabinet', rates: {}, full: true },
+  // Island / bar counter: harga body sahaja (sekaki). Tabletop dipilih dalam item yang sama, harga ikut countertop.
+  island:      { label: 'Island / Bar Counter',   en: 'Island / Bar Counter', intro: 'island / bar counter', rates: {}, island: true },
+  wardrobe:    { label: 'Wardrobe (Full Height)', en: 'Wardrobe', intro: 'wardrobe', rates: {}, std: {}, wardrobe: true, full: true },
+  tv:          { label: 'Kabinet TV + Wall Panel', en: 'TV Cabinet & Wall Panel', intro: 'TV cabinet and wall panel', rates: {}, std: {} },
+  kasut:       { label: 'Kabinet Kasut',          en: 'Shoe Cabinet', intro: 'shoe cabinet', rates: {}, std: {} },
+  top:         { label: 'Countertop',             en: 'Countertop', noun: 'countertop', rates: { quartz: 0, marble: 0, solid: 0, sintered: 0 }, top: true },
+  splash:      { label: 'Backsplash',             en: 'Backsplash', noun: 'backsplash', rates: { quartz: 0, marble: 0, solid: 0, sintered: 0 }, top: true },
+};
+// Teks PDF (English)
+const BODY_EN = { melamine: 'Body melamine', blockboard: 'Body blockboard' };
+const DOOR_EN = { melamine: 'Door melamine', blockboard: 'Door blockboard laminate', shaker: 'Door blockboard laminate with shaker' };
+const TOP_EN = { quartz: 'quartz stone', marble: 'compressed marble', solid: 'solid surface', sintered: 'sintered stone' };
+const BODY = { melamine: 'Melamine', blockboard: 'Blockboard' };
+const DOOR = { melamine: 'Melamine', blockboard: 'Blockboard laminate', shaker: 'Blockboard shaker' };
+// Kabinet atas: tinggi standard maks 4 kaki (1200mm). Lebih dari itu, tambah sekaki ikut jenis pintu.
+const WALL_MAX_H = 4, TALL_ADD = { melamine: 0, blockboard: 0, shaker: 0 };
+const TOPMAT = { quartz: 'Quartz stone', marble: 'Compressed marble', solid: 'Solid surface', sintered: 'Sintered stone' };
+// ---------- senarai harga boleh ubah dalam Tetapan (30 Nov 2026) ----------
+// Base dan wall dulu berkongsi objek KITCHEN: asingkan supaya boleh diubah berasingan.
+CAT.dapur_atas.rates = { ...KITCHEN };
+const PRICE_DEF = JSON.parse(JSON.stringify({ cat: Object.fromEntries(Object.entries(CAT).map(([k, c]) => [k, { rates: c.rates, std: c.std || null }])), tall: TALL_ADD }));
+const priceKeyLabel = (type, key) => CAT[type].top ? TOPMAT[key] || key : (([b, d]) => `Body ${BODY[b] || b} · Pintu ${DOOR[d] || d}`)(key.split('/'));
+// Simpan hanya harga yang berbeza dari asal.
+// Item sendiri (Tetapan → "+ Tambah item baru"): satu harga, kira per kaki atau per sqft. id 'c_xxxx'.
+// Item yang dibuang jadi hidden (quote lama yang guna item itu masih boleh dibuka).
+// Item sendiri sama macam kabinet biasa (harga ikut gabungan body/pintu) + kira per kaki atau per sqft.
+const customList = () => Object.entries(CAT).filter(([, c]) => c.custom && !c.hidden).map(([id, c]) => ({ id, label: c.label, unit: c.sqft ? 'sqft' : 'kaki', rates: { ...c.rates } }));
+function setCustom(id, label, unit, rates, hidden = false) {
+  const l = String(label || '').trim() || 'Item baru', r = {};
+  for (const [k, v] of Object.entries(rates || {})) if (/^\w+\/\w+$/.test(k) && num(v) > 0) r[k] = num(v);
+  CAT[id] = { label: l, en: l, intro: l.toLowerCase(), rates: r, custom: true, sqft: unit === 'sqft', hidden };
+}
+function registerCustom(list) {
+  for (const [, c] of Object.entries(CAT)) if (c.custom) c.hidden = true;
+  // V32 simpan satu harga (rate): anggap melamine/melamine
+  for (const x of Array.isArray(list) ? list : []) if (x && /^c_\w+$/.test(x.id)) setCustom(x.id, x.label, x.unit, x.rates || (num(x.rate) > 0 ? { 'melamine/melamine': x.rate } : {}));
+}
+// Quote lama dengan item sendiri yang dah dibuang: bina semula dari salinan nama/unit dalam item.
+function ensureCustom(it) { if (!CAT[it.type] && /^c_\w+$/.test(it.type || '') && it.cl) setCustom(it.type, it.cl, it.cu, {}, true); }
+const accCustomList = () => Object.entries(ACCS).filter(([, a]) => a.custom && !a.hidden).map(([id, a]) => ({ id, label: a.label, scope: a.scope, price: a.price }));
+function applyAcc(p) {
+  for (const k of Object.keys(ACC_PRICE_DEF)) { const v = p?.acc?.[k]; ACCS[k].price = v !== undefined && v !== '' && num(v) >= 0 ? (num(v) || '') : ACC_PRICE_DEF[k]; }
+  if (Array.isArray(p?.accCustom)) {
+    for (const a of Object.values(ACCS)) if (a.custom) a.hidden = true;
+    for (const x of p.accCustom) if (x && /^a_\w+$/.test(x.id) && String(x.label || '').trim()) ACCS[x.id] = { label: String(x.label).trim(), scope: ACC_SCOPE[x.scope] && x.scope !== 'base' ? x.scope : 'all', price: num(x.price) > 0 ? num(x.price) : '', custom: true, hidden: false };
+  }
+}
+function priceOverrides() {
+  const o = { cat: {}, tall: {}, custom: customList(), acc: {}, accCustom: accCustomList() };
+  for (const [k, v] of Object.entries(ACC_PRICE_DEF)) if (ACCS[k].price !== v) o.acc[k] = ACCS[k].price;
+  for (const [k, c] of Object.entries(CAT)) if (!c.custom) for (const f of ['rates', 'std']) for (const [key, v] of Object.entries(c[f] || {})) if (v !== PRICE_DEF.cat[k][f]?.[key]) ((o.cat[k] ||= {})[f] ||= {})[key] = v;
+  for (const [key, v] of Object.entries(TALL_ADD)) if (v !== PRICE_DEF.tall[key]) o.tall[key] = v;
+  return o;
+}
+function applyPrices(p) {
+  if (Array.isArray(p?.custom)) registerCustom(p.custom);
+  applyAcc(p);
+  // Gabungan tambahan (cth. tall unit melamine/blockboard): buang yang lama, kemudian tambah dari simpanan.
+  for (const [k, c] of Object.entries(CAT)) if (!c.custom) for (const f of ['rates', 'std']) {
+    if (!c[f]) continue;
+    for (const key of Object.keys(c[f])) if (!(key in PRICE_DEF.cat[k][f])) delete c[f][key];
+    for (const [key, v] of Object.entries(p?.cat?.[k]?.[f] || {})) if (!(key in c[f]) && num(v) > 0 && /^\w+\/\w+$/.test(key)) c[f][key] = num(v);
+  }
+  for (const [k, c] of Object.entries(CAT)) if (!c.custom) for (const f of ['rates', 'std']) { if (!c[f]) continue; for (const key of Object.keys(c[f])) { const v = p?.cat?.[k]?.[f]?.[key] ?? PRICE_DEF.cat[k][f][key]; c[f][key] = num(v) > 0 ? num(v) : PRICE_DEF.cat[k][f][key]; } }
+  for (const key of Object.keys(TALL_ADD)) { const v = p?.tall?.[key] ?? PRICE_DEF.tall[key]; TALL_ADD[key] = num(v) >= 0 && v !== '' ? num(v) : PRICE_DEF.tall[key]; }
+}
+// Aksesori dapur: pilih ikut client. Rekod lama (tiada q.acc) kekal semua.
+const ACC = { soft: 'Soft-close hinges', handle: 'Door handle', dish: 'Dish rack', bottle: 'Bottle rack', sink: 'Free upgrade under-sink' };
+const ACC_DEFAULT = ['soft', 'handle', 'sink'];
+const accOf = (q) => Array.isArray(q.acc) ? q.acc : Object.keys(ACC);
+// ---------- aksesori setiap kabinet (30 Nov 2026) ----------
+// scope: all = semua kabinet berpintu, kitchen = kabinet dapur, base = base unit sahaja, wardrobe = wardrobe sahaja.
+// price '' = free (termasuk). Harga disalin ke item bila ditick (it.accP), jadi ubah harga kemudian tak ubah quote lama.
+const ACCS = {
+  soft:   { label: 'Soft-close hinges', scope: 'all', price: '' },
+  handle: { label: 'Door handle', scope: 'all', price: '' },
+  dish:   { label: 'Dish rack', scope: 'kitchen', price: '' },
+  bottle: { label: 'Bottle rack', scope: 'kitchen', price: '' },
+  sink:   { label: 'Free upgrade under-sink', scope: 'base', price: '' },
+  rod:    { label: 'Hanging rod', scope: 'wardrobe', price: '' },
+};
+const ACC_PRICE_DEF = Object.fromEntries(Object.entries(ACCS).map(([k, a]) => [k, a.price]));
+const ACC_SCOPE = { all: 'Semua kabinet', kitchen: 'Dapur', wardrobe: 'Wardrobe', base: 'Base unit' };
+const ACC_NEW_DEFAULT = ['soft']; // user: soft-close sahaja (handle kadang-kadang tak pakai)
+const KIT_TYPES = ['dapur_bawah', 'dapur_atas', 'tall', 'fridge', 'island'];
+function accFits(a, it) {
+  const c = CAT[it.type]; if (!c || c.top || !a || a.hidden) return false;
+  return a.scope === 'all' || (a.scope === 'kitchen' && KIT_TYPES.includes(it.type)) || (a.scope === 'base' && it.type === 'dapur_bawah') || (a.scope === 'wardrobe' && !!c.wardrobe);
+}
+// ---------- kotak Aksesori (V40, 30 Nov 2026) ----------
+// Aksesori diisi dalam kotak sendiri (macam Custom Add-on). Setiap kumpulan "Masuk ke" satu kabinet dalam PDF:
+//   'K:<area>' = row Kitchen Cabinet dalam area itu;  uid = kabinet lain (wardrobe, TV, kasut…).
+// Dalam PDF, aksesori ditulis dalam row kabinet itu dan harganya masuk jumlah row itu.
+// q.accG = [{ uid, to, acc: [kunci ACCS], accP: {kunci: harga disalin}, accN: {kunci: nama aksesori sendiri}, accX: [{n, p}] }]
+const accTargets = (priced = false) => accTargetsOf(q, priced);
+function accTargetsOf(qq, priced = false) {
+  const items = qq.items.filter((it) => CAT[it.type] && !CAT[it.type].top && (!priced || num(it.kaki) > 0));
+  const rank = (a) => { const i = AREAS.indexOf(a); return a === '' ? 999 : i < 0 ? 500 : i; };
+  const areas = [...new Set(items.map(areaName))].sort((a, b) => rank(a) - rank(b)), out = [];
+  for (const a of areas) {
+    const its = items.filter((it) => areaName(it) === a), hasK = its.some((it) => CAT[it.type].kitchen), an = a || 'Tiada area';
+    if (hasK) out.push({ v: 'K:' + a, label: `${an} · Kitchen Cabinet`, kit: true });
+    for (const it of its) if (!(hasK && KIT_TYPES.includes(it.type))) out.push({ v: it.uid, label: `${an} · ${CAT[it.type].label}`, it });
+  }
+  return out;
+}
+const tgtOf = (to, priced = false) => accTargets(priced).find((t) => t.v === to);
+function accFitsT(a, t) { if (!a || a.hidden) return false; if (!t) return true; return t.kit ? ['all', 'kitchen', 'base'].includes(a.scope) : accFits(a, t.it); }
+const gList = (g) => Object.keys(ACCS).filter((k) => accFitsT(ACCS[k], tgtOf(g.to)));
+const gSel = (g) => (g.acc || []).filter((k) => ACCS[k]);
+function setAccG(g, k, on) {
+  const s = new Set(g.acc || []); on ? s.add(k) : s.delete(k);
+  g.acc = Object.keys(ACCS).filter((x) => s.has(x)); g.accP ||= {}; g.accN ||= {};
+  if (on) { g.accP[k] = ACCS[k].price; if (ACCS[k].custom) g.accN[k] = ACCS[k].label; } else { delete g.accP[k]; delete g.accN[k]; }
+}
+const gPrice = (g) => gSel(g).reduce((s, k) => s + num(g.accP?.[k]), 0) + (g.accX || []).reduce((s, x) => s + num(x.p), 0);
+function newAccG(to) { const g = { uid: rid(), to: to || '', acc: [], accP: {}, accN: {}, accX: [] }; for (const k of ACC_NEW_DEFAULT) if (accFitsT(ACCS[k], tgtOf(g.to))) setAccG(g, k, true); return g; }
+// Pindah data lama ke q.accG: V39 (aksesori dalam setiap item) dan rekod sebelum itu (q.acc untuk dapur; kabinet lain sentiasa soft-close + handle + hanging rod).
+function migrateAcc(qq, oldAcc) {
+  const restore = (g) => { for (const k of g.acc || []) if (!ACCS[k] && /^a_\w+$/.test(k) && g.accN?.[k]) ACCS[k] = { label: g.accN[k], scope: 'all', price: '', custom: true, hidden: true }; };
+  if (Array.isArray(qq.accG)) { qq.accG.forEach((g) => { g.acc ||= []; g.accP ||= {}; g.accN ||= {}; g.accX ||= []; restore(g); }); return; }
+  const kitOld = Array.isArray(oldAcc) ? oldAcc : Object.keys(ACC), groups = {};
+  {
+    const targets = accTargetsOf(qq);
+    const tFor = (it) => targets.find((t) => t.v === it.uid) || targets.find((t) => t.kit && t.v === 'K:' + areaName(it));
+    for (const it of qq.items) {
+      const t = tFor(it); if (!t) continue;
+      const g = groups[t.v] ||= { uid: rid(), to: t.v, acc: [], accP: {}, accN: {}, accX: [] };
+      const c = CAT[it.type];
+      const keys = Array.isArray(it.acc) ? it.acc : t.kit ? kitOld : ['soft', 'handle', ...(c.wardrobe ? ['rod'] : [])];
+      for (const k of keys) if (!g.acc.includes(k) && (ACCS[k] || it.accN?.[k])) { g.acc.push(k); g.accP[k] = it.accP?.[k] ?? ''; if (it.accN?.[k]) g.accN[k] = it.accN[k]; }
+      for (const x of it.accX || []) g.accX.push({ ...x });
+      delete it.acc; delete it.accP; delete it.accN; delete it.accX;
+    }
+  }
+  qq.accG = Object.values(groups).filter((g) => g.acc.length || g.accX.length);
+  qq.accG.forEach(restore);
+}
+const STATUS = ['Draft', 'Dihantar', 'Deal', 'Tak jadi'];
+const DEFAULT_SETTINGS = { biz: '', ssm: '', address: '', wa: '', email: '', bankName: '', bankHolder: '', bankAcct: '', tagline: '',
+  tValid: '7', payL1: 'Deposit (to start work)', payP1: '50', payL2: 'Before installation', payP2: '40', payL3: 'Upon completion', payP3: '10',
+  tDone: 'Completion: 4-6 weeks after deposit, depending on project and size.', tIncl: 'Price includes delivery and installation.', tNote: 'Please make deposit to lock the agreed price.' };
+const tagl = () => String(settings.tagline || '').trim().toUpperCase();
+const MM_FROM = 100; // panjang/tinggi >= 100 dianggap mm
+const ADDON = 'Custom Add-on'; // nama bahagian "Tambahan" (ditukar 30 Nov 2026 atas permintaan user)
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const rm = (n) => 'RM ' + (n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dmy = (iso) => { if (!iso) return '-'; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const plusDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const stCls = (s) => 'st-' + String(s).replace(/\s/g, '');
+
+// ---------- quotation model ----------
+const baseRate = (it) => { const c = CAT[it.type]; if (!c) return undefined; if (c.top) return c.rates[it.mat]; if (!it.body || !it.dt) return undefined; const k = it.body + '/' + it.dt; return (c.std && !isFH(it) ? c.std : c.rates)[k]; };
+const overH = (it) => !!CAT[it.type]?.wall && num(it.tinggi) > WALL_MAX_H;
+const isManual = (it) => baseRate(it) === undefined;
+const defRate = (it) => { const b = baseRate(it); return b === undefined ? '' : b + (overH(it) ? TALL_ADD[it.dt] || 0 : 0); };
+// Item baru kosong: pilih area → kabinet → jenis body → jenis pintu (tiada default).
+function newItem(type = '', area = '', areaX = '') { const it = { uid: rid(), type, mat: '', body: '', dt: '', kaki: '', tinggi: '', rate: '', door: '', panel: '', lshape: false, imat: '', irate: '', fh: !!CAT[type]?.full, area, areaX }; it.rate = defRate(it); return it; }
+// Area dalam rumah. PDF disusun ikut area (tajuk + subtotal). '' = tiada area (masuk "Others"); 'x' = Lain-lain, nama ditaip dalam areaX.
+const AREAS = ['Kitchen', 'Dry Kitchen', 'Wet Kitchen', 'Living Hall', 'Foyer', 'Master Bedroom', 'Bedroom 1', 'Bedroom 2', 'Bedroom 3'];
+const areaName = (it) => it.area === 'x' ? (it.areaX || '').trim() : (it.area || '');
+// Full height: boleh tick untuk semua kabinet kecuali base unit, island dan top. Rekod lama ikut default jenis (tall/wardrobe = full height).
+const canFH = (type) => !!CAT[type] && !CAT[type].top && !CAT[type].island && !CAT[type].custom && type !== 'dapur_bawah';
+const isSqft = (it) => !!CAT[it.type]?.sqft;
+const sqftOf = (it) => r2(num(it.kaki) * num(it.tinggi));
+const isFH = (it) => canFH(it.type) && (it.fh ?? !!CAT[it.type].full);
+// Apa yang belum dipilih untuk item ni ('' = lengkap)
+const missPick = (it) => !CAT[it.type] ? 'kabinet' : CAT[it.type].top ? (it.mat ? '' : 'jenis top') : !it.body ? 'jenis body' : !it.dt ? 'jenis pintu' : '';
+// Island: tabletop dalam item yang sama. imat = jenis top ('' = tiada), irate = harga tabletop sekaki.
+const TOPRATE = (m) => CAT.top.rates[m] ?? '';
+const hasITop = (it) => !!(CAT[it.type]?.island && it.imat);
+// Rekod lama simpan satu "mat" sahaja: melamine = body+pintu melamine, blockboard = body+pintu blockboard.
+function normItem(it) {
+  const o = { ...it };
+  if (!o.body) { const bb = o.mat === 'blockboard'; o.body = bb ? 'blockboard' : 'melamine'; o.dt = bb ? 'blockboard' : 'melamine'; }
+  if (!CAT[o.type]?.top) o.mat = 'quartz';
+  o.tinggi = o.tinggi || '';
+  return o;
+}
+const fmtK = (v) => num(v).toFixed(1).replace(/\.0$/, '');
+function itemHint(it) {
+  if (hasITop(it) && num(it.rate) && num(it.irate)) return `Body RM${num(it.rate)} + tabletop RM${num(it.irate)} = RM${num(it.rate) + num(it.irate)} sekaki`;
+  if (hasITop(it) && !num(it.irate)) return '<span class="hint">Taip harga tabletop sekaki</span>';
+  if (missPick(it)) return `<span class="hint">Pilih ${missPick(it)}</span>`;
+  if (isManual(it) && !num(it.rate)) return `<span class="hint">Gabungan ini tiada harga tetap: taip harga ${isSqft(it) ? 'per sqft' : 'sekaki'}</span>`;
+  if (isSqft(it)) return num(it.kaki) && num(it.tinggi) ? `${fmtK(it.kaki)} × ${fmtK(it.tinggi)} kaki = ${fmtK(sqftOf(it))} sqft` : '<span class="hint">Isi lebar dan tinggi (kaki atau mm)</span>';
+  if (CAT[it.type].top) return isManual(it) && !num(it.rate) ? '<span class="hint">Tiada harga tetap: taip harga sekaki</span>' : '';
+  if (isManual(it)) return num(it.rate) ? 'Harga ditaip sendiri' : '<span class="hint">Gabungan ini tiada harga tetap: taip harga sekaki</span>';
+  const l = [];
+  if (CAT[it.type].kitchen && it.body === 'blockboard' && it.dt === 'shaker') l.push('Ikut brand: RM450–550 sekaki');
+  if (overH(it)) l.push(`Tinggi lebih ${WALL_MAX_H} kaki: +RM${TALL_ADD[it.dt]} sekaki`);
+  return l.length ? '<span class="hint">' + l.join(' · ') + '</span>' : '';
+}
+function newQuote() { return { id: null, no: '', status: 'Draft', date: today(), customer: { name: '', phone: '', area: '' }, items: [newItem()], acc: [...ACC_DEFAULT], accG: [], extras: [], disc: { mode: 'rm', value: '' } }; }
+const lineTotal = (it) => r2(isSqft(it) ? sqftOf(it) * num(it.rate) : num(it.kaki) * (num(it.rate) + (hasITop(it) ? num(it.irate) : 0)));
+function calc(q) {
+  const sub = r2(q.items.reduce((a, it) => a + lineTotal(it), 0) + q.extras.reduce((a, x) => a + num(x.amount), 0) + (q.accG || []).reduce((a, g) => a + gPrice(g), 0));
+  let disc = q.disc.mode === 'pct' ? r2(sub * Math.min(100, Math.max(0, num(q.disc.value))) / 100) : r2(Math.max(0, num(q.disc.value)));
+  disc = Math.min(disc, sub);
+  const total = r2(sub - disc), p1 = r2(total * payPct(1)), p2 = r2(total * payPct(2));
+  return { sub, disc, total, pay: [p1, p2, r2(total - p1 - p2)] };
+}
+const itemTitle = (it) => CAT[it.type]?.label || 'item';
+function itemSpec(it) {
+  const k = num(it.kaki) ? fmtK(it.kaki) + ' kaki' : '';
+  if (!CAT[it.type]) return k;
+  if (isSqft(it)) return [it.body && 'Body ' + BODY[it.body], it.dt && 'Pintu ' + DOOR[it.dt], num(it.kaki) && num(it.tinggi) && `${fmtK(it.kaki)} × ${fmtK(it.tinggi)} kaki (${fmtK(sqftOf(it))} sqft)`, it.door && 'Warna pintu: ' + it.door.trim()].filter(Boolean).join(' · ');
+  if (CAT[it.type].top) return [it.lshape && 'L-shape', TOPMAT[it.mat], k].filter(Boolean).join(' · ');
+  return [it.lshape && 'L-shape', it.body && 'Body ' + BODY[it.body], it.dt && 'Pintu ' + DOOR[it.dt], k, overH(it) && 'Tinggi ' + fmtK(it.tinggi) + ' kaki',
+    it.door && 'Warna pintu: ' + it.door.trim(), it.panel && 'Panel: ' + it.panel.trim()].filter(Boolean).join(' · ');
+}
+// ---------- dokumen quotation (English) ----------
+const dmyE = (iso) => dmy(iso).replace(/\//g, '-');
+const ftx = (v) => fmtK(v) + 'ft';
+const cabLines = (it) => [BODY_EN[it.body], DOOR_EN[it.dt], hasITop(it) && 'Tabletop: ' + TOP_EN[it.imat], it.door && 'Door colour: ' + it.door.trim(), it.panel && 'Panel colour: ' + it.panel.trim()].filter(Boolean);
+function sizeLine(it) {
+  const L = it.lshape ? ' (L-shape)' : '';
+  if (isSqft(it)) return `Size : ${ftx(it.kaki)} x ${ftx(it.tinggi)} (${fmtK(sqftOf(it))} sqft)`;
+  if (isFH(it)) return 'Size : ' + ftx(it.kaki) + L + ' with full height';
+  if (overH(it)) return 'Size : ' + ftx(it.kaki) + L + ' (height ' + ftx(it.tinggi) + ')';
+  return 'Size : ' + ftx(it.kaki) + L;
+}
+// Item dapur (base, wall, tall, top) digabung jadi satu baris "Kitchen Cabinet" dengan satu harga. Lain-lain baris sendiri.
+// Dalam setiap area, item dapur digabung sendiri (Dry Kitchen satu baris, Wet Kitchen satu baris). Aksesori masuk dapur pertama sahaja.
+function docGroups(q) {
+  const items = q.items.filter((it) => CAT[it.type] && num(it.kaki) > 0);
+  const names = [...new Set(items.map(areaName))];
+  const rank = (a) => { const i = AREAS.indexOf(a); return a === '' ? 999 : i < 0 ? 500 : i; };
+  names.sort((a, b) => rank(a) - rank(b));
+  const all = q.extras.filter((x) => x.name || num(x.amount));
+  // Custom add-on "Masuk ke" satu area: baris sendiri di bawah area itu (masuk subtotal area). Yang lain kumpulan "Custom Add-on" paling bawah.
+  const inArea = (x) => { const a = xArea(x); return a && names.includes(a) ? a : null; };
+  const extras = all.filter((x) => !inArea(x));
+  // Kumpulan aksesori: yang sasarannya wujud (kabinet berharga) masuk row kabinet itu; yang lain jadi row "Accessories" bawah Custom Add-on.
+  const valid = new Set(accTargetsOf(q, true).map((t) => t.v));
+  const accG = (q.accG || []).filter((g) => gSel(g).length || (g.accX || []).some((x) => (x.n || '').trim() || num(x.p)));
+  const loose = accG.filter((g) => !valid.has(g.to));
+  const groups = names.map((a) => {
+    const its = items.filter((it) => areaName(it) === a);
+    const rows = docRows(its, q, a, all.filter((x) => inArea(x) === a), accG.filter((g) => valid.has(g.to)));
+    return { area: a, rows, total: r2(rows.reduce((s, r) => s + r.total, 0)) };
+  }).filter((g) => g.rows.length);
+  const named = groups.some((g) => g.area);
+  groups.forEach((g) => { g.head = named ? (g.area || 'Others') : ''; });
+  if (extras.length || loose.length) {
+    const rows = [...docRows([], q, '', extras, []), ...loose.map((g) => ({ title: 'Accessories', intro: '', blocks: [accLines(g ? [g] : [], false)], total: r2(gPrice(g)) }))];
+    groups.push({ area: ADDON, rows, total: r2(rows.reduce((s, r) => s + r.total, 0)), head: named ? ADDON : '' });
+  }
+  return groups;
+}
+// Senarai nama aksesori untuk PDF. lower = gaya row dapur (huruf kecil untuk aksesori asal); nama ditaip kekal.
+function accLines(gs, lower, sinkBodies = []) {
+  const picked = new Set(gs.flatMap(gSel)), ord = ['dish', 'bottle', 'soft', 'handle', ...Object.keys(ACCS).filter((k) => !['dish', 'bottle', 'soft', 'handle', 'sink'].includes(k))];
+  const out = ord.filter((k) => picked.has(k)).map((k) => ACCS[k].custom || !lower ? ACCS[k].label : ACCS[k].label.toLowerCase());
+  for (const g of gs) for (const x of g.accX || []) { const n = (x.n || '').trim(); if (n && !out.some((y) => y.toLowerCase() === n.toLowerCase())) out.push(n); }
+  if (picked.has('sink')) {
+    if (sinkBodies.includes('melamine')) out.push('FREE upgrade: under-sink carcass to blockboard');
+    if (sinkBodies.includes('blockboard')) out.push('FREE upgrade: under-sink carcass to foam board (upon request)');
+    if (!sinkBodies.length) out.push('Free upgrade under-sink');
+  }
+  return out;
+}
+function docRows(items, q, area, extras, accG = []) {
+  const xName = (x) => (x.name || '').trim() || ADDON;
+  const hasK = items.some((it) => CAT[it.type].kitchen);
+  const inK = (it) => hasK && (CAT[it.type].kitchen || it.type === 'tall' || it.type === 'fridge' || it.type === 'island' || CAT[it.type].top);
+  const ORDER = ['dapur_bawah', 'dapur_atas', 'tall', 'fridge', 'island', 'top', 'splash'];
+  const rows = [], kit = items.filter(inK).sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
+  if (kit.length) {
+    let n = 0;
+    const blocks = kit.map((it) => CAT[it.type].top ? [`${++n}. Supply and install ${TOP_EN[it.mat]} ${CAT[it.type].noun}`, sizeLine(it)] : [`${++n}. ${CAT[it.type].en}`, ...cabLines(it), sizeLine(it)]);
+    // Aksesori dari kotak Aksesori yang "Masuk ke" Kitchen Cabinet area ini (susunan: dish, bottle, soft, handle, lain-lain).
+    const kg = accG.filter((g) => g.to === 'K:' + area);
+    const acc = accLines(kg, true, kit.filter((it) => it.type === 'dapur_bawah').map((it) => it.body));
+    if (acc.length) blocks.push([`${++n}. Supply and install accessories`, ...acc.map((a) => '- ' + a)]);
+    rows.push({ title: 'Kitchen Cabinet', intro: 'Supply and install kitchen cabinet', blocks, total: r2(kit.reduce((a, it) => a + lineTotal(it), 0) + kg.reduce((a, g) => a + gPrice(g), 0)) });
+  }
+  for (const it of items.filter((x) => !inK(x))) {
+    const c = CAT[it.type], ig = accG.filter((g) => g.to === it.uid);
+    const accL = accLines(ig, false, it.type === 'dapur_bawah' ? [it.body] : []);
+    if (c.top) rows.push({ title: c.en, intro: 'Supply and install ' + TOP_EN[it.mat] + ' ' + c.noun, blocks: [[sizeLine(it)]], total: lineTotal(it) });
+    else rows.push({ title: c.en, intro: 'Supply and install ' + c.intro, blocks: [[...cabLines(it), ...accL, sizeLine(it)]], total: r2(lineTotal(it) + ig.reduce((a, g) => a + gPrice(g), 0)) });
+  }
+  for (const x of extras) rows.push({ title: xName(x), intro: '', blocks: [], total: r2(num(x.amount)) });
+  return rows;
+}
+const payPct = (i) => Math.max(0, num(settings['payP' + i])) / 100;
+const PAY = () => [1, 2, 3].map((i) => `${num(settings['payP' + i])}% ${String(settings['payL' + i] || '').trim()}`.trim());
+const TERMS = (q) => { const d = Math.max(1, Math.round(num(settings.tValid)) || 7); return ['All quoted prices are VALID for ' + d + ' days (until ' + dmyE(plusDays(q.date, d)) + ').', settings.tDone, settings.tIncl, settings.tNote].map((s) => String(s || '').trim()).filter(Boolean); };
+const CLOSING = 'We hope you find our offer to be in line with your requirement.';
+const missingRate = (it) => num(it.kaki) > 0 && !(num(it.rate) > 0);
+
+// ---------- state ----------
+let q = newQuote(), settings = { ...DEFAULT_SETTINGS }, quotes = [], dirty = false, busy = false, tab = 'q';
+let db = null, uid = null, dl = null, assets = null, quotesCol = null, settingsDoc = null, storeReady = false;
+let sign = null, signDoc = null; // tandatangan: { img: PNG data URL, w, h }
+let logo = null, logoDoc = null; // logo syarikat diupload: { g: JPEG latar hijau header, w: JPEG latar putih watermark }; null = tiada logo
+const curLogo = () => logo;
+const hdLogo = () => { const i = document.getElementById('hd-logo'); if (i) { i.hidden = !logo; if (logo) i.src = logo.g; } const t = document.getElementById('hd-biz'); if (t) t.textContent = String(settings.biz || '').trim() || 'Quotation Kabinet'; };
+
+// ---------- editor ----------
+// PENTING (iPhone): dropdown yang baru dipilih TIDAK boleh dibina semula (innerHTML) atau di-focus,
+// kalau tak senarai pilihan terbuka semula. Jadi kad item dipecah: bahagian yang bergantung pada pilihan
+// ada bekas sendiri (axw-, ib-, irw-) dan hanya bekas itu dikemas kini.
+const selHtml = (it, f, label, opts, cur, ph) => `<label class="f">${label}<select id="${f}-${it.uid}" data-i="${it.uid}" data-f="${f}">${ph ? `<option value="" disabled${cur ? '' : ' selected'}>${esc(ph)}</option>` : ''}${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+// Kotak Aksesori (macam Custom Add-on): setiap kumpulan = "Masuk ke" kabinet + butang aksesori + aksesori lain yang ditaip.
+const agToOpts = (g) => { const ts = accTargets(), has = ts.some((t) => t.v === g.to); return `<option value=""${g.to && has ? '' : ' selected'}>— Pilih kabinet —</option>` + ts.map((t) => `<option value="${esc(t.v)}"${t.v === g.to ? ' selected' : ''}>${esc(t.label)}</option>`).join(''); };
+function agBodyHtml(g) {
+  const sel = new Set(gSel(g)), l = [...new Set([...gList(g), ...sel])];
+  const pr = (k) => { const p = num(sel.has(k) ? g.accP?.[k] : ACCS[k].price); return p ? ` <small>+RM${p}</small>` : ''; };
+  return `<div class="chips">${l.map((k) => `<button type="button" class="cp${sel.has(k) ? ' on' : ''}" aria-pressed="${sel.has(k)}" data-gacc="${k}" data-g="${g.uid}">${esc(ACCS[k].label)}${pr(k)}</button>`).join('')}</div>
+    ${(g.accX || []).map((x, j) => `<div class="accx"><input id="agn-${g.uid}-${j}" data-g="${g.uid}" data-gx="${j}" data-k="n" placeholder="Nama aksesori (cth. LED sensor)" value="${esc(x.n)}"><input data-g="${g.uid}" data-gx="${j}" data-k="p" type="number" inputmode="decimal" min="0" step="1" placeholder="RM (kosong = free)" value="${esc(x.p)}"><button class="x" data-act="del-agx" data-id="${g.uid}" data-j="${j}" aria-label="Buang aksesori">×</button></div>`).join('')}
+    <button type="button" class="btn add" data-act="add-agx" data-id="${g.uid}">+ Aksesori lain</button>`;
+}
+function accGroupsHtml() {
+  return (q.accG || []).map((g) => `<div class="accg" data-ag="${g.uid}">
+      <div class="item-head"><label class="f" style="flex:1">Masuk ke<select id="ag-${g.uid}" data-g="${g.uid}" data-k="to">${agToOpts(g)}</select></label>
+      <button class="x" data-act="del-ag" data-id="${g.uid}" aria-label="Buang kumpulan aksesori">×</button></div>
+      <div id="agb-${g.uid}" class="accw">${agBodyHtml(g)}</div></div>`).join('')
+    + `<button class="btn add" data-act="add-ag">+ Tambah aksesori</button>`;
+}
+// Bina semula pilihan "Masuk ke" hanya bila senarai kabinet berubah (elak senarai iPhone terbuka balik).
+function refreshAgTo() {
+  for (const g of q.accG || []) {
+    const s = document.getElementById('ag-' + g.uid); if (!s) continue;
+    const want = ['', ...accTargets().map((t) => t.v)].join('|'), have = [...s.options].map((o) => o.value).join('|');
+    if (want !== have) s.innerHTML = agToOpts(g);
+    else [...s.options].forEach((o) => { const t = accTargets().find((x) => x.v === o.value); if (t) o.textContent = t.label; });
+  }
+}
+const chipHtml = (it, f, label, opts, cur) => `<div class="f"><span class="fl">${label}</span><div class="chips" role="group" aria-label="${esc(label)}">${Object.entries(opts).map(([k, v]) => `<button type="button" class="cp${k === cur ? ' on' : ''}" aria-pressed="${k === cur}" data-pick="${f}" data-i="${it.uid}" data-v="${k}">${esc(v)}</button>`).join('')}</div></div>`;
+const areaXHtml = (it) => it.area === 'x' ? `<div class="row"><label class="f">Nama area<input id="ax-${it.uid}" data-i="${it.uid}" data-f="areaX" placeholder="cth. Study Room" value="${esc(it.areaX || '')}"></label></div>` : '';
+const iRateHtml = (it) => it.imat ? `<label class="f">Harga tabletop sekaki (RM)<input id="ir-${it.uid}" data-i="${it.uid}" data-f="irate" type="number" inputmode="decimal" step="1" min="0" value="${esc(it.irate)}"></label>` : '';
+// Kad lipat (konsep A): kabinet lengkap dipaparkan satu baris; tekan untuk buka. Satu kad terbuka pada satu masa.
+let openCard = null;
+const isDone = (it) => !!CAT[it.type] && !missPick(it) && num(it.kaki) > 0 && num(it.rate) > 0 && (!isSqft(it) || num(it.tinggi) > 0);
+const SHORT = { melamine: 'Mel', blockboard: 'BB', shaker: 'Shaker' };
+const miniSpec = (it) => {
+  const c = CAT[it.type] || {}, size = isSqft(it) ? `${fmtK(it.kaki)}×${fmtK(it.tinggi)} kaki` : fmtK(it.kaki) + ' kaki';
+  const mat = c.top ? (TOPMAT[it.mat] || '').split(' ')[0] : `${SHORT[it.body] || ''}/${SHORT[it.dt] || ''}`;
+  return [areaName(it), mat, size, isFH(it) && 'Full height', it.lshape && 'L'].filter(Boolean).join(' · ');
+};
+function replaceCard(uid) { const i = q.items.findIndex((x) => x.uid === uid), el = document.querySelector(`[data-card="${uid}"]`); if (i >= 0 && el) el.outerHTML = itemHtml(q.items[i], i); }
+function itemHtml(it, i) {
+  if (isDone(it) && openCard !== it.uid) return `<div class="item mini" data-card="${it.uid}"><button class="mc" data-act="card-open" data-id="${it.uid}" aria-label="Buka item ${i + 1}">
+    <span class="num">${i + 1}</span><span class="t"><b>${esc(itemTitle(it))}</b><small>${esc(miniSpec(it))}</small></span><b class="p">${rm(lineTotal(it))}</b>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`;
+  return `<div class="item${openCard === it.uid ? ' open' : ''}" data-card="${it.uid}">
+    <div class="item-head">
+      <span class="num">${i + 1}</span>
+      ${selHtml(it, 'area', 'Area', { '': '— Pilih area —', ...Object.fromEntries(AREAS.map((a) => [a, a])), x: 'Lain-lain (taip)' }, it.area || '')}
+      <button class="x" data-act="card-close" data-id="${it.uid}" aria-label="Lipat item ${i + 1}" title="Lipat"><svg class="chev up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="x" data-act="del-item" data-id="${it.uid}" aria-label="Buang item ${i + 1}" ${q.items.length < 2 ? 'disabled' : ''}>×</button>
+    </div>
+    <div id="axw-${it.uid}" style="display:contents">${areaXHtml(it)}</div>
+    <div class="row">${selHtml(it, 'type', 'Kabinet', Object.fromEntries(Object.entries(CAT).filter(([k, v]) => !v.hidden || k === it.type).map(([k, v]) => [k, v.label])), it.type, '— Pilih kabinet —')}</div>
+    <div id="ib-${it.uid}" style="display:contents">${itemBody(it)}</div>
+  </div>`;
+}
+function itemBody(it) {
+  const c = CAT[it.type], manual = isManual(it), sel = (...a) => selHtml(it, ...a);
+  if (!c) return `<div class="item-foot"><span id="h-${it.uid}">${itemHint(it)}</span><b id="lt-${it.uid}">${rm(0)}</b></div>`;
+  // Item sendiri per sqft: Lebar × Tinggi, harga per sqft.
+  const sq = !!c.sqft;
+  return `
+    ${c.top ? chipHtml(it, 'mat', 'Jenis top', TOPMAT, it.mat) : chipHtml(it, 'body', 'Jenis body', BODY, it.body) + chipHtml(it, 'dt', 'Jenis pintu', DOOR, it.dt)}
+    <div class="row">
+      <label class="f">${sq ? 'Lebar' : 'Panjang'} (kaki)<input id="k-${it.uid}" data-i="${it.uid}" data-f="kaki" type="number" inputmode="decimal" step="0.1" min="0" placeholder="cth. 10.5 / 3150mm" value="${esc(it.kaki)}"></label>
+      ${sq ? `<label class="f">Tinggi (kaki)<input id="g-${it.uid}" data-i="${it.uid}" data-f="tinggi" type="number" inputmode="decimal" step="0.1" min="0" placeholder="cth. 8 / 2400mm" value="${esc(it.tinggi)}"></label>` : ''}
+      ${c.wall ? `<label class="f">Tinggi (kaki) <span class="opt">(std ${WALL_MAX_H})</span><input id="g-${it.uid}" data-i="${it.uid}" data-f="tinggi" type="number" inputmode="decimal" step="0.5" min="0" placeholder="${WALL_MAX_H}" value="${esc(it.tinggi)}"></label>` : ''}
+      <label class="f">Harga ${sq ? 'per sqft' : 'sekaki'} (RM)<input id="r-${it.uid}" data-i="${it.uid}" data-f="rate" type="number" inputmode="decimal" step="1" min="0" placeholder="${manual ? 'Taip harga' : ''}" value="${esc(it.rate)}" class="${manual && !num(it.rate) ? 'need' : ''}"></label>
+    </div>
+    ${c.top ? '' : `<div class="row">
+      <label class="f">Warna pintu <span class="opt">(pilihan)</span><input id="d-${it.uid}" data-i="${it.uid}" data-f="door" placeholder="cth. Oak" value="${esc(it.door)}"></label>
+      <label class="f">Warna panel <span class="opt">(pilihan)</span><input id="p-${it.uid}" data-i="${it.uid}" data-f="panel" placeholder="cth. Kelabu" value="${esc(it.panel)}"></label>
+    </div>`}
+    ${c.island ? `${chipHtml(it, 'imat', 'Tabletop', { '': 'Tiada', ...TOPMAT }, it.imat || '')}
+      <div class="row"><span id="irw-${it.uid}" style="display:contents">${iRateHtml(it)}</span></div>` : ''}
+    ${sq ? '' : `<div class="accs"><label class="acc"><input type="checkbox" id="l-${it.uid}" data-i="${it.uid}" data-f="lshape"${it.lshape ? ' checked' : ''}>L-shape</label>`}${sq ? '' : canFH(it.type) ? `<label class="acc"><input type="checkbox" id="fh-${it.uid}" data-i="${it.uid}" data-f="fh"${isFH(it) ? ' checked' : ''}>Full height</label>` : ''}${sq ? '' : '</div>'}
+    <div class="item-foot"><span id="h-${it.uid}">${itemHint(it)}</span><b id="lt-${it.uid}">${rm(lineTotal(it))}</b></div>`;
+}
+// Bila status Deal dalam editor: butang terus ke rekod bayaran (simpan dulu jika ada perubahan).
+function payGoHtml() {
+  if (q.status !== 'Deal') return '';
+  return q.id && !dirty
+    ? `<div class="paygo"><span><b>Deal!</b> Rekod deposit dan bayaran client.</span><button class="btn paybtn" data-act="goto-pay">+ Rekod bayaran</button></div>`
+    : `<div class="paygo"><span><b>Status Deal.</b> Simpan dulu, kemudian rekod bayaran.</span><button class="btn paybtn" data-act="save-pay">Simpan &amp; rekod bayaran</button></div>`;
+}
+function renderEditor() {
+  $('#editor').innerHTML = `
+  <section class="panel">
+    <h2>${q.no ? esc(q.no) : 'Quotation baru'} <small><select id="q-status" data-q="status" aria-label="Status" style="width:auto;padding:6px 8px;font-size:13px">${STATUS.map((s) => `<option${s === q.status ? ' selected' : ''}>${s}</option>`).join('')}</select></small></h2>
+    <div id="paygo">${payGoHtml()}</div>
+    <div class="row">
+      <label class="f">Nama pelanggan<input id="c-name" data-c="name" autocomplete="off" placeholder="cth. Puan Aisyah" value="${esc(q.customer.name)}"></label>
+      <label class="f">No. telefon<input id="c-phone" data-c="phone" inputmode="tel" autocomplete="off" placeholder="cth. 012-345 6789" value="${esc(q.customer.phone)}"></label>
+      <label class="f">Kawasan<input id="c-area" data-c="area" autocomplete="off" placeholder="cth. Shah Alam" value="${esc(q.customer.area)}"></label>
+      <label class="f">Tarikh<input id="q-date" data-q="date" type="date" value="${esc(q.date)}"></label>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Kabinet <small>harga ikut kaki panjang</small></h2>
+    <div class="stack">${q.items.map(itemHtml).join('')}
+      <button class="btn add" data-act="add-item">+ Tambah kabinet / countertop / backsplash</button></div>
+  </section>
+  <section class="panel">
+    <h2>Aksesori <small>masuk dalam row kabinet</small></h2>
+    <div class="stack" id="agw">${accGroupsHtml()}</div>
+  </section>
+  <section class="panel">
+    <h2>Custom Add-on <small>curve, LED, pocket door</small></h2>
+    <div class="stack" id="xw">${extrasHtml()}</div>
+  </section>
+  <section class="panel">
+    <h2>Diskaun</h2>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="Jenis diskaun"><button data-act="disc-rm" aria-pressed="${q.disc.mode === 'rm'}">RM</button><button data-act="disc-pct" aria-pressed="${q.disc.mode === 'pct'}">%</button></div>
+      <label class="f" style="flex:1;min-width:140px">${q.disc.mode === 'pct' ? 'Peratus (%)' : 'Jumlah (RM)'}<input id="disc" data-d="value" type="number" inputmode="decimal" min="0" step="${q.disc.mode === 'pct' ? '0.5' : '1'}" placeholder="0" value="${esc(q.disc.value)}"></label>
+    </div>
+    <label class="f" style="margin-top:10px">Harga akhir lepas nego (RM) <span class="opt">(taip harga deal, diskaun dikira sendiri)</span><input id="disc-final" data-dfinal="1" type="number" inputmode="decimal" min="0" step="1" placeholder="${esc(String(calc(q).sub || ''))}" value="${calc(q).disc ? esc(String(calc(q).total)) : ''}"></label>
+  </section>`;
+}
+function refresh() {
+  for (const it of q.items) {
+    const el = document.getElementById('lt-' + it.uid); if (el) el.textContent = rm(lineTotal(it));
+    const empty = isManual(it) && !num(it.rate);
+    const r = document.getElementById('r-' + it.uid); if (r) r.classList.toggle('need', empty);
+    const h = document.getElementById('h-' + it.uid); if (h) h.innerHTML = itemHint(it);
+  }
+  $('#bar-total').textContent = rm(calc(q).total);
+  $('#dirty').hidden = !dirty;
+  // Lepas simpan (tiada perubahan baru), butang Simpan bertukar jadi "Share PDF"
+  const sb = $('#btn-save'), share = !!q.id && !dirty;
+  sb.textContent = share ? 'Share PDF' : 'Simpan'; sb.dataset.act = share ? 'share' : 'save'; sb.classList.toggle('primary', share);
+  const df = $('#disc-final'); if (df && document.activeElement !== df) { const c = calc(q); df.value = c.disc ? c.total : ''; df.placeholder = c.sub || ''; }
+  renderPaper();
+}
+function renderPaper() {
+  const s = settings, c = calc(q), groups = docGroups(q), m =(n) => 'RM ' + (n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const meta = [s.address, [s.wa && 'Tel: ' + s.wa, s.email && 'Email: ' + s.email].filter(Boolean).join('   '), s.ssm && 'SSM No: ' + s.ssm].filter(Boolean).join('\n');
+  const bank = [['Acc Name', s.bankHolder], ['Acc No', s.bankAcct], ['Bank Name', s.bankName]].filter(([, v]) => v && String(v).trim());
+  $('#paper').innerHTML = `
+    ${logo ? `<img class="wm" src="${logo.w}" alt="">` : ''}
+    <div class="ph">${logo ? `<img src="${logo.g}" alt="Logo">` : ''}<div style="min-width:0"><div class="biz">${esc(s.biz || 'Business name')}</div><div class="meta">${esc(meta)}</div></div></div>
+    <div class="qbar"><b>QUOTATION</b><span>${esc(q.no || '(on save)')}</span></div>
+    <div class="pb" style="position:relative">
+      <div class="to"><div style="min-width:0"><b>To,</b><div>${q.customer.name ? esc(q.customer.name) : '<span class="empty">Customer name</span>'}</div><div>${esc(q.customer.area)}</div><div>${q.customer.phone ? 'Tel: ' + esc(q.customer.phone) : ''}</div></div>
+        <div class="kv"><div><b>Date:</b> ${dmyE(q.date)}</div><div><b>Valid until:</b> ${dmyE(plusDays(q.date, 7))}</div></div></div>
+      <div>Dear Sir/Mam,<br>Thank you for your valuable inquiry. We are pleased to quote as below:</div>
+      <table><thead><tr><th style="width:18px">#</th><th>Description</th><th style="text-align:center">Qty</th><th>Total</th></tr></thead><tbody>
+        ${groups.length ? (() => { let n = 0; return groups.map((g) => (g.head ? `<tr class="ar"><td colspan="4">${esc(g.head)}</td></tr>` : '')
+          + g.rows.map((r) => `<tr><td>${++n}</td><td><div class="t">${esc(r.title)}</div>${r.intro ? `<div class="s">${esc(r.intro)}</div>` : ''}${r.blocks.map((b, bi) => `<div class="s"${bi ? ' style="margin-top:6px"' : ''}>${b.map(esc).join('<br>')}</div>`).join('')}</td><td style="text-align:center">1</td><td>${m(r.total)}</td></tr>`).join('')
+          + (g.head ? `<tr class="as"><td></td><td colspan="2">Subtotal ${esc(g.head)}</td><td>${m(g.total)}</td></tr>` : '')).join(''); })() : '<tr><td></td><td class="empty">Isi panjang kabinet untuk mula</td><td></td><td></td></tr>'}
+      </tbody></table>
+      <div class="tot">${c.disc ? `<div><span>Subtotal</span><span>${m(c.sub)}</span></div><div><span>Discount${q.disc.mode === 'pct' ? ' (' + num(q.disc.value) + '%)' : ''}</span><span>- ${m(c.disc)}</span></div>` : ''}
+        <div class="big"><span>GRAND TOTAL</span><span>${m(c.total)}</span></div></div>
+      <div><b>PAYMENT SCHEDULE</b>${PAY().map((k, i) => `<div style="display:flex;justify-content:space-between;max-width:290px"><span>${k}</span><span>${m(c.pay[i])}</span></div>`).join('')}</div>
+      <div>${TERMS(q).map((t) => `<div style="margin-bottom:4px">${esc(t)}</div>`).join('')}<div>${esc(CLOSING)}</div></div>
+      <div class="two"><div>${bank.length ? '<b>PAYMENT INSTRUCTIONS</b>' + bank.map(([k, v]) => `<div>${esc(k)} : ${esc(v)}</div>`).join('') : ''}</div>
+        <div style="text-align:right"><b>For, ${esc(String(s.biz || '').toUpperCase())}</b><div class="sig">${sign ? `<img src="${sign.img}" alt="Tandatangan">` : '<span class="empty">(tandatangan)</span>'}</div><div>AUTHORIZED SIGNATURE</div></div></div>
+    </div>
+    <div class="tag">${esc(tagl())}</div>`;
+}
+// Custom add-on "Masuk ke" satu AREA (user, 30 Nov 2026): dalam PDF ia baris sendiri di bawah area itu, bukan dicampur ke kabinet.
+// x.to = nama area. Rekod V25–V28 simpan uid kabinet: xArea tukar uid itu kepada area kabinet tersebut.
+const xArea = (x) => { const it = q.items.find((i) => i.uid === x.to); return it ? areaName(it) : (x.to || ''); };
+const usedAreas = () => { const r = (a) => { const i = AREAS.indexOf(a); return i < 0 ? 500 : i; }; return [...new Set(q.items.map(areaName).filter(Boolean))].sort((a, b) => r(a) - r(b)); };
+const xToList = (x) => { const l = usedAreas(), a = xArea(x); return a && !l.includes(a) ? [...l, a] : l; };
+const xToOpts = (x) => { const a = xArea(x), l = usedAreas(); return `<option value="">Asing (bawah Custom Add-on)</option>` + xToList(x).map((n) => `<option value="${esc(n)}"${a === n ? ' selected' : ''}>${esc(n + (l.includes(n) ? '' : ' (tiada kabinet)'))}</option>`).join(''); };
+function extrasHtml() {
+  return q.extras.map((x) => `<div class="extra">
+        <label class="f xto">Masuk ke<select id="xt-${x.uid}" data-x="${x.uid}" data-f="to">${xToOpts(x)}</select></label>
+        <label class="f">Item<input id="xn-${x.uid}" data-x="${x.uid}" data-f="name" placeholder="cth. Pocket door" value="${esc(x.name)}"></label>
+        <label class="f">Harga (RM)<input id="xa-${x.uid}" data-x="${x.uid}" data-f="amount" type="number" inputmode="decimal" min="0" step="1" value="${esc(x.amount)}"></label>
+        <button class="x" data-act="del-extra" data-id="${x.uid}" aria-label="Buang custom add-on">×</button></div>`).join('')
+    + `<button class="btn add" data-act="add-extra">+ Tambah custom add-on</button>`;
+}
+// Bila area kabinet bertukar, bina semula pilihan "Masuk ke" HANYA jika senarai area berubah
+// (select yang baru dipilih tak dibina semula: elak senarai terbuka balik di iPhone).
+function refreshXTo() {
+  for (const x of q.extras) {
+    const s = document.getElementById('xt-' + x.uid); if (!s) continue;
+    const want = ['', ...xToList(x)].join('|'), have = [...s.options].map((o) => o.value).join('|');
+    if (want !== have) s.innerHTML = xToOpts(x);
+  }
+}
+function setDirty() { dirty = true; refreshXTo(); refreshAgTo(); refresh(); }
+
+const PICK = ['type', 'mat', 'body', 'dt', 'imat'];
+// Satu tempat untuk semua pilihan item (dropdown area/kabinet, butang body/pintu/top). Hanya bekas bergantung dikemas kini.
+function applyPick(it, f, v) {
+  const box = (p) => document.getElementById(p + it.uid);
+  it[f] = v;
+  if (f === 'area') { const w = box('axw-'), had = !!box('ax-'); if (had !== (it.area === 'x')) w.innerHTML = areaXHtml(it); }
+  else if (f === 'type') {
+    if (CAT[it.type].top) { it.door = ''; it.panel = ''; } if (!CAT[it.type].wall) it.tinggi = '';
+    if (CAT[it.type].island) { it.imat = 'quartz'; it.irate = TOPRATE('quartz'); } else { it.imat = ''; it.irate = ''; }
+    it.fh = !!CAT[it.type].full; it.rate = defRate(it);
+    if (CAT[it.type].custom) { it.cl = CAT[it.type].label; it.cu = CAT[it.type].sqft ? 'sqft' : 'kaki'; } else { delete it.cl; delete it.cu; }
+    box('ib-').innerHTML = itemBody(it);
+  }
+  else if (f === 'imat') { it.irate = TOPRATE(it.imat); box('irw-').innerHTML = iRateHtml(it); }
+  else { it.rate = defRate(it); const r = box('r-'); if (r) { r.value = it.rate; r.placeholder = isManual(it) ? 'Taip harga' : ''; r.classList.toggle('need', isManual(it) && !num(it.rate)); } }
+  setDirty();
+}
+// Butang pilihan (ganti dropdown body/pintu/top, konsep C): tekan terus, tiada senarai iPhone.
+$('#editor').addEventListener('click', (e) => {
+  const ab = e.target.closest('[data-gacc]');
+  if (ab) { const g = (q.accG || []).find((x) => x.uid === ab.dataset.g); if (!g) return; const on = !ab.classList.contains('on'); setAccG(g, ab.dataset.gacc, on); document.getElementById('agb-' + g.uid).innerHTML = agBodyHtml(g); setDirty(); return; }
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  const it = q.items.find((x) => x.uid === b.dataset.i); if (!it) return;
+  b.parentElement.querySelectorAll('[data-pick]').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  applyPick(it, b.dataset.pick, b.dataset.v);
+});
+$('#editor').addEventListener('input', (e) => {
+  const t = e.target, d = t.dataset;
+  if (d.gx !== undefined) { const g = (q.accG || []).find((x) => x.uid === d.g), x = g?.accX?.[+d.gx]; if (x) { x[d.k] = t.value; setDirty(); } return; }
+  if (d.g && d.k === 'to') return; // dropdown "Masuk ke": diurus dalam 'change'
+  if (d.c) q.customer[d.c] = t.value;
+  else if (d.q === 'date') q.date = t.value || today();
+  else if (d.i) {
+    const it = q.items.find((x) => x.uid === d.i); if (!it || PICK.includes(d.f) || d.f === 'area') return;
+    it[d.f] = t.type === 'checkbox' ? t.checked : t.value;
+    if (d.f === 'fh' && CAT[it.type].std && !isManual(it)) { it.rate = String(defRate(it)); const r = document.getElementById('r-' + it.uid); if (r) r.value = it.rate; }
+    if (d.f === 'tinggi' && CAT[it.type]?.wall && !isManual(it)) { it.rate = String(defRate(it)); const r = document.getElementById('r-' + it.uid); if (r) r.value = it.rate; }
+  }
+  else if (d.x) { const x = q.extras.find((y) => y.uid === d.x); if (x) x[d.f] = t.value; }
+  else if (d.d) q.disc.value = t.value;
+  else if (d.dfinal) {
+    // Harga akhir: diskaun RM = subtotal − harga akhir (tukar ke mod RM jika sedang %).
+    const sub = calc({ ...q, disc: { mode: 'rm', value: '' } }).sub, v = num(t.value);
+    if (q.disc.mode !== 'rm') {
+      q.disc.mode = 'rm';
+      document.querySelectorAll('[data-act="disc-rm"],[data-act="disc-pct"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.act === 'disc-rm')));
+      const lab = $('#disc')?.closest('label'); if (lab?.firstChild) lab.firstChild.textContent = 'Jumlah (RM)';
+    }
+    q.disc.value = t.value === '' || !(v > 0) || v >= sub ? '' : String(r2(sub - v));
+    if ($('#disc')) $('#disc').value = q.disc.value;
+  }
+  else return;
+  setDirty();
+});
+$('#editor').addEventListener('change', (e) => {
+  const t = e.target, d = t.dataset;
+  if (t.tagName === 'SELECT') t.blur(); // tutup senarai pilihan di iPhone
+  if (d.q === 'status') { q.status = t.value; setDirty(); $('#paygo').innerHTML = payGoHtml(); return; }
+  if (d.g && d.k === 'to') {
+    const g = (q.accG || []).find((x) => x.uid === d.g); if (!g) return;
+    g.to = t.value; const tg = tgtOf(g.to);
+    for (const k of [...g.acc]) if (!accFitsT({ ...ACCS[k], hidden: false }, tg)) setAccG(g, k, false); // buang yang tak sesuai (cth. dish rack bila tukar ke wardrobe)
+    document.getElementById('agb-' + g.uid).innerHTML = agBodyHtml(g); setDirty(); return;
+  }
+  if (d.acc) { const s = new Set(accOf(q)); t.checked ? s.add(d.acc) : s.delete(d.acc); q.acc = Object.keys(ACC).filter((k) => s.has(k)); setDirty(); return; }
+  // Dropdown item: kemas kini bekas yang bergantung sahaja; dropdown yang dipilih kekal (lihat nota di itemHtml).
+  if (d.i && (d.f === 'area' || PICK.includes(d.f))) {
+    const it = q.items.find((x) => x.uid === d.i); if (!it) return;
+    applyPick(it, d.f, t.value); return;
+  }
+  // Auto mm → kaki (user, 30 Nov 2026): nombor 100 ke atas dikira mm, 300mm = 1 kaki (900 → 3, 2400 → 8). Bawah 100 kekal kaki (cth. 20.1).
+  if (d.i && (d.f === 'kaki' || d.f === 'tinggi')) {
+    const it = q.items.find((x) => x.uid === d.i); if (!it || t.value === '') return;
+    const raw = num(t.value), mm = raw >= MM_FROM, ft = mm ? raw / 300 : raw;
+    it[d.f] = String(Math.round(ft * 10) / 10); t.value = it[d.f];
+    if (d.f === 'tinggi' && CAT[it.type]?.wall && !isManual(it)) { it.rate = String(defRate(it)); const r = document.getElementById('r-' + it.uid); if (r) r.value = it.rate; }
+    if (mm) toast(`${raw}mm → ${it[d.f]} kaki`);
+    setDirty();
+  }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'acc-open' || a === 'acc-edit') { $('#aaddw').innerHTML = accFormHtml(a === 'acc-edit' ? id : null); $('#accf').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (a === 'acc-cancel') { closeAccForm(); return; }
+  if (a === 'acc-save') {
+    const k = $('#accf').dataset.edit, name = $('#ac-n').value.trim(), sc = $('#ac-s').value, p = num($('#ac-p').value) > 0 ? num($('#ac-p').value) : '';
+    if (!k || ACCS[k].custom) {
+      if (!name) { toast('Taip nama aksesori dulu'); $('#ac-n').focus(); return; }
+      if (Object.entries(ACCS).some(([x, v]) => x !== k && !v.hidden && v.label.toLowerCase() === name.toLowerCase())) { toast(`"${name}" dah ada dalam senarai`); return; }
+    }
+    if (k && !ACCS[k].custom) ACCS[k].price = p;
+    else if (k) Object.assign(ACCS[k], { label: name, scope: sc, price: p });
+    else ACCS['a_' + rid()] = { label: name, scope: sc, price: p, custom: true, hidden: false };
+    catChanged = true; closeAccForm(); toast((k ? 'Disimpan' : 'Ditambah') + '. Tekan "Simpan senarai harga" untuk kekalkan.'); return;
+  }
+  if (a === 'acc-del') { const k = $('#accf').dataset.edit; if (ACCS[k]?.custom) ACCS[k].hidden = true; catChanged = true; closeAccForm(); toast('Aksesori dibuang. Tekan "Simpan senarai harga" untuk kekalkan.'); return; }
+  if (a === 'add-ag') {
+    q.accG ||= []; const used = new Set(q.accG.map((g) => g.to)), t = accTargets().find((x) => !used.has(x.v));
+    const g = newAccG(t ? t.v : ''); q.accG.push(g); $('#agw').innerHTML = accGroupsHtml(); setDirty();
+    document.querySelector(`[data-ag="${g.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+  }
+  if (a === 'del-ag') { q.accG = (q.accG || []).filter((g) => g.uid !== id); $('#agw').innerHTML = accGroupsHtml(); setDirty(); return; }
+  if (a === 'add-agx' || a === 'del-agx') {
+    const g = (q.accG || []).find((x) => x.uid === id); if (!g) return; g.accX ||= [];
+    if (a === 'add-agx') g.accX.push({ n: '', p: '' }); else g.accX.splice(+b.dataset.j, 1);
+    document.getElementById('agb-' + id).innerHTML = agBodyHtml(g); setDirty();
+    if (a === 'add-agx') document.getElementById(`agn-${id}-${g.accX.length - 1}`)?.focus();
+    return;
+  }
+  if (a === 'card-open') { const prev = openCard; openCard = id; if (prev) replaceCard(prev); replaceCard(id); document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  if (a === 'card-close') { const it = q.items.find((x) => x.uid === id); openCard = null; if (it && !isDone(it)) { toast(missPick(it) ? `Pilih ${missPick(it)} dulu` : 'Isi panjang dan harga dulu'); return; } replaceCard(id); return; }
+  if (a === 'add-item') { const last = q.items[q.items.length - 1]; const it = newItem('', last?.area || '', last?.areaX || ''); q.items.push(it); openCard = it.uid; renderEditor(); setDirty(); document.querySelector(`[data-card="${it.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  else if (a === 'del-item') { if (q.items.length > 1) { q.extras.forEach((x) => { if (x.to === id) x.to = xArea(x); }); q.items = q.items.filter((x) => x.uid !== id); renderEditor(); setDirty(); } }
+  else if (a === 'add-extra') { const x = { uid: rid(), name: '', amount: '', to: '' }; q.extras.push(x); renderEditor(); setDirty(); document.getElementById('xn-' + x.uid)?.focus(); }
+  else if (a === 'del-extra') { q.extras = q.extras.filter((x) => x.uid !== id); renderEditor(); setDirty(); }
+  else if (a === 'disc-rm' || a === 'disc-pct') { const m = a === 'disc-rm' ? 'rm' : 'pct'; if (q.disc.mode !== m) { q.disc = { mode: m, value: '' }; renderEditor(); setDirty(); } }
+  else if (a === 'new') newOne();
+  else if (a === 'save') save();
+  else if (a === 'share') sharePdf();
+  else if (a === 'pdf') makePdf();
+  else if (a === 'open') openQuote(id, false);
+  else if (a === 'pay-open') { openPay = openPay === id ? null : id; payDraft = null; scanFile = null; renderRecords(); if (openPay) document.querySelector('.paybox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  else if (a === 'goto-pay') { if (q.id) goPay(q.id); }
+  else if (a === 'save-pay') { (async () => { if (await save(true)) goPay(q.id, true); })(); }
+  else if (a === 'pay-close') { openPay = null; payDraft = null; scanFile = null; renderRecords(); }
+  else if (a === 'pay-add') addPayment(id);
+  else if (a === 'pay-del') delPayment(b, id, b.dataset.pid);
+  else if (a === 'dup') openQuote(id, true);
+  else if (a === 'del') delQuote(b, id);
+  else if (a === 'save-settings') saveSettings();
+  else if (a === 'edit-info') editInfo();
+  else if (a === 'reset-prices') resetPrices();
+  else if (a === 'del-logo') delLogo();
+  else if (a === 'add-open') { $('#addw').innerHTML = addFormHtml(); syncAddForm(); }
+  else if (a === 'edit-price') { $('#addw').innerHTML = addFormHtml({ type: priceType, key: id }); syncAddForm(); $('#addf').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  else if (a === 'add-cancel') closeAddForm();
+  else if (a === 'add-price') {
+    const f = $('#addf'), [et, ek] = (f.dataset.edit || '').split('|');
+    const t = $('#af-t').value, key = $('#af-b').value + '/' + $('#af-d').value, r = num($('#af-r').value), unit = $('#af-u').value;
+    if (!(r > 0)) { toast('Taip harga dulu'); $('#af-r').focus(); return; }
+    let type = t;
+    if (t === '__new') {
+      const name = $('#af-n').value.trim(); if (!name) { toast('Taip nama item dulu'); $('#af-n').focus(); return; }
+      const same = Object.entries(CAT).find(([, c]) => !c.hidden && c.label.toLowerCase() === name.toLowerCase());
+      if (same) { toast(`"${name}" dah ada. Pilih dia dalam senarai Item.`); return; }
+      type = 'c_' + rid(); setCustom(type, name, unit, { [key]: r });
+    } else {
+      const c = CAT[t];
+      if (key in c.rates && key !== ek) { toast('Gabungan ni dah ada. Tekan Edit pada gabungan tu.'); return; }
+      if (et && ek !== key) { delete c.rates[ek]; if (c.std) delete c.std[ek]; } // body/pintu ditukar masa edit
+      c.rates[key] = r; if (c.std) c.std[key] = num($('#af-s').value) || r;
+      if (c.custom) c.sqft = unit === 'sqft';
+    }
+    catChanged = true; priceType = type; renderPriceSection(); closeAddForm();
+    toast((et ? 'Disimpan' : 'Ditambah') + '. Tekan "Simpan senarai harga" untuk kekalkan.');
+  }
+  else if (a === 'del-combo-form') {
+    const [et, ek] = ($('#addf').dataset.edit || '').split('|'), c = CAT[et]; if (!c) return;
+    delete c.rates[ek]; if (c.std) delete c.std[ek]; catChanged = true; renderPriceSection(); closeAddForm(); toast('Gabungan dibuang.');
+  }
+  else if (a === 'del-cust') { catChanged = true; if (CAT[id]) CAT[id].hidden = true; priceType = ''; renderPriceSection(); toast('Item dibuang. Tekan "Simpan senarai harga" untuk kekalkan.'); }
+  else if (a === 'del-sign') delSign();
+});
+
+// ---------- tabs ----------
+const TABS = ['h', 'q', 'r', 'p', 's'];
+function showTab(t, keepFilter) {
+  if (!TABS.includes(t)) t = 'h';
+  // User (1 Dis 2026): setiap kali buka Leads / Rekod, mula dari "Semua", bukan filter terakhir.
+  if (!keepFilter) { if (t === 'l') leadFilter = ''; if (t === 'r') recFilter = ''; }
+  tab = t;
+  for (const k of TABS) { $('#view-' + k).hidden = k !== t; $('#tab-' + k).setAttribute('aria-selected', String(k === t)); }
+  try { const b = $('#tab-' + t), n = b.parentElement; if (b.offsetLeft + b.offsetWidth > n.scrollLeft + n.clientWidth || b.offsetLeft < n.scrollLeft) n.scrollLeft = b.offsetLeft - 8; } catch {}
+  $('#bar').hidden = t !== 'q';
+  if (t === 'h') renderHome();
+  if (t === 'l') renderLeads();
+  if (t === 'q' && catChanged) { catChanged = false; renderEditor(); refresh(); } // item sendiri berubah dalam Tetapan
+  if (t === 'r') renderRecords();
+  if (t === 's') { setEdit = false; renderSettings(); }
+  if (t === 'p') renderPrices();
+  try { localStorage.setItem('qk2-tab', t); } catch {}
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ---------- toast ----------
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); }
+
+// ---------- store ----------
+const serialize = (x) => JSON.parse(JSON.stringify({ no: x.no, status: x.status, date: x.date, customer: x.customer, items: x.items, acc: accOf(x), accG: x.accG || [], extras: x.extras, disc: x.disc, createdAt: x.createdAt || null, leadId: x.leadId || null }));
+function nextNo(date) {
+  const y = (date || today()).slice(0, 4), pre = `QT-${y}-`;
+  const max = quotes.filter((r) => String(r.no || '').startsWith(pre)).reduce((m, r) => Math.max(m, parseInt(r.no.slice(pre.length), 10) || 0), 0);
+  return pre + String(max + 1).padStart(3, '0');
+}
+async function save(silent) {
+  if (!storeReady) { toast('Rekod tak dapat disimpan dalam paparan ini. PDF masih boleh dibuat.'); return false; }
+  if (!q.customer.name.trim()) { toast('Isi nama pelanggan dulu'); $('#c-name')?.focus(); return false; }
+  if (busy) return false; busy = true;
+  try {
+    if (!q.no) q.no = nextNo(q.date);
+    const ref = q.id ? quotesCol.doc(q.id) : quotesCol.doc();
+    const now = Date.now(); if (!q.createdAt) q.createdAt = now;
+    // Bayaran direkod dalam tab Rekod: ambil dari rekod terkini supaya simpan semula quote tak memadamnya.
+    const pay = (q.id && quotes.find((r) => r.id === q.id)?.pay) || [];
+    await ref.set({ ...serialize(q), pay, total: calc(q).total, updatedAt: now });
+    q.id = ref.id; dirty = false; renderEditor(); refresh();
+    if (!silent) toast('Disimpan · ' + q.no + '. Tekan "Share PDF" untuk hantar.');
+    return true;
+  } catch (e) { toast(e?.code === 'quota_exceeded' ? 'Storan penuh. Padam quotation lama dulu.' : 'Tak dapat simpan. Cuba lagi.'); return false; }
+  finally { busy = false; }
+}
+function newOne() { if (dirty && !confirmNew) { confirmNew = true; toast('Ada perubahan belum disimpan. Tekan "Baru" sekali lagi untuk teruskan.'); setTimeout(() => { confirmNew = false; }, 4000); return; } confirmNew = false; q = newQuote(); openCard = null; dirty = false; renderEditor(); refresh(); showTab('q'); window.scrollTo(0, 0); }
+let confirmNew = false;
+function openQuote(id, dup) {
+  const r = quotes.find((x) => x.id === id); if (!r) return; openCard = null;
+  const copy = JSON.parse(JSON.stringify(r));
+  // uid item baru setiap kali dibuka: simpan peta lama → baru supaya tambahan kekal "Masuk ke" kabinet yang betul.
+  const uidMap = {}, reUid = (it) => { const nu = rid(); if (it.uid) uidMap[it.uid] = nu; return nu; };
+  q = { id: dup ? null : r.id, no: dup ? '' : r.no, status: dup ? 'Draft' : (r.status || 'Draft'), date: dup ? today() : (r.date || today()), createdAt: dup ? null : r.createdAt, leadId: dup ? null : (r.leadId || null),
+    customer: copy.customer || { name: '', phone: '', area: '' }, items: ((x) => x.length ? x : [newItem()])((copy.items || []).filter((it) => (ensureCustom(it), CAT[it.type])).map((it) => ({ ...normItem(it), uid: reUid(it) }))), acc: Array.isArray(copy.acc) ? copy.acc : undefined, extras: (copy.extras || []).map((x) => ({ ...x, uid: rid(), to: uidMap[x.to] || x.to || '' })), disc: copy.disc || { mode: 'rm', value: '' } };
+  if (!q.items.length) q.items = [newItem()];
+  q.accG = Array.isArray(copy.accG) ? copy.accG.map((g) => ({ ...g, uid: rid(), to: uidMap[g.to] || g.to || '' })) : undefined;
+  migrateAcc(q, copy.acc);
+  dirty = dup; renderEditor(); refresh(); showTab('q'); window.scrollTo(0, 0);
+  toast(dup ? 'Salinan dibuat. Ubah dan simpan sebagai quotation baru.' : 'Dibuka · ' + r.no);
+}
+async function delQuote(btn, id) {
+  if (!btn.classList.contains('confirm')) { btn.classList.add('confirm'); btn.textContent = 'Sahkan padam'; setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = 'Padam'; }, 4000); return; }
+  try { await quotesCol.doc(id).delete(); if (q.id === id) { q.id = null; q.no = ''; dirty = true; renderEditor(); refresh(); } toast('Dipadam'); } catch { toast('Tak dapat padam. Cuba lagi.'); }
+}
+async function setStatus(id, st) { try { await quotesCol.doc(id).update({ status: st, updatedAt: Date.now() }); if (q.id === id) { q.status = st; renderEditor(); refresh(); } } catch { toast('Status tak dapat dikemas kini'); } }
+
+// ---------- records ----------
+// Tapis Rekod ikut status (macam Leads). '' = semua.
+let recFilter = '', openPay = null, payDraft = null, payBusy = false;
+const paidOf = (r) => (r.pay || []).reduce((a, p) => a + num(p.amount), 0);
+function payPanelHtml(r) {
+  const pays = r.pay || [], total = num(r.total), paid = paidOf(r), d = payDraft || { date: today(), amount: '', note: '' };
+  const proof = (p) => !p.proof ? '' : p.proof.type === 'application/pdf'
+    ? `<a class="pf" href="#" data-proof="${esc(p.proof.id)}">📄 Lihat PDF</a>`
+    : `<a class="pf" href="#" data-proof="${esc(p.proof.id)}"><img src="${esc(blobSrc(p.proof.id))}" alt="Bukti bayaran" loading="lazy"></a>`;
+  return `<div class="paybox">
+    ${pays.length ? pays.map((p) => `<div class="payrow"><div style="min-width:0"><b>${rm(num(p.amount))}</b><small>${dmy(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</small></div>${proof(p)}<button class="lnk" data-act="pay-del" data-id="${esc(r.id)}" data-pid="${esc(p.uid)}">buang</button></div>`).join('') : '<p class="pnote" style="margin:0">Belum ada bayaran direkod.</p>'}
+    <div class="paysum"><span>Dibayar ${rm(paid)}</span><span>Baki <b>${rm(Math.max(0, r2(total - paid)))}</b></span></div>
+    <div class="payform">
+      <div class="prow-h" style="margin:0">+ Tambah bayaran</div>
+      ${canScan ? `<label class="btn scanbtn" id="py-scanlbl">📷 Imbas resit <small>(AI isi sendiri)</small><input type="file" id="py-scan" accept="image/*,application/pdf" hidden></label>
+      <div id="py-scanmsg" class="pnote" style="margin:0">${scanFile ? 'Bukti: ' + esc(scanFile.name || 'resit') + ' (dari imbasan). Semak, kemudian tekan Simpan bayaran.' : 'Snap atau pilih resit (gambar / PDF). Jumlah, tarikh dan nota diisi sendiri.'}</div>` : ''}
+      <div class="two-eq"><label class="f">Tarikh<input type="date" id="py-date" data-pd="date" value="${esc(d.date)}"></label>
+        <label class="f">Jumlah (RM)<input id="py-amt" data-pd="amount" type="number" inputmode="decimal" min="0" step="1" placeholder="cth. ${Math.round(Math.max(0, total - paid) / 2) || ''}" value="${esc(d.amount)}"></label></div>
+      <label class="f">Nota <span class="opt">(cth. Deposit 50%, transfer Maybank)</span><input id="py-note" data-pd="note" value="${esc(d.note)}"></label>
+      ${assets ? `<label class="f">Bukti bayaran <span class="opt">(gambar resit atau PDF)</span><input type="file" id="py-file" accept="image/*,application/pdf"></label>` : '<p class="pnote" style="margin:0">Upload bukti tak tersedia dalam paparan ini. Tulis rujukan dalam Nota.</p>'}
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="pay-add" data-id="${esc(r.id)}">Simpan bayaran</button><button class="btn" data-act="pay-close">Tutup</button></div>
+    </div></div>`;
+}
+function renderRecords() {
+  const list = quotes, by = (s) => list.filter((r) => (r.status || 'Draft') === s);
+  // butang tapis status
+  const cnt = (s) => s ? by(s).length : list.length;
+  $('#rstat').innerHTML = [['', 'Semua'], ...STATUS.map((s) => [s, s])].map(([s, l]) => `<button type="button" data-rf="${esc(s)}" aria-pressed="${recFilter === s}"><b>${cnt(s)}</b><span>${esc(l)}</span></button>`).join('');
+  const deal = by('Deal'), sent = by('Dihantar'), lost = by('Tak jadi');
+  // Kadar deal (user, 1 Dis 2026): Deal ÷ semua quote yang client dah terima (Dihantar + Deal + Tak jadi). Draft tak dikira.
+  const decided = sent.length + deal.length + lost.length;
+  $('#stats').innerHTML = [
+    ['Jumlah quotation', list.length],
+    ['Menunggu jawapan', sent.length + ' · ' + rm(sent.reduce((a, r) => a + (r.total || 0), 0))],
+    ['Deal', deal.length + ' · ' + rm(deal.reduce((a, r) => a + (r.total || 0), 0))],
+    ['Kadar deal', decided ? Math.round(deal.length / decided * 100) + '% · ' + deal.length + '/' + decided : '-'],
+  ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${esc(v)}</b></div>`).join('')
+    // Kutipan (user, 1 Dis 2026): berapa dah dibayar daripada jumlah semua Deal, dengan baki tertunggak.
+    + (() => { const dealAmt = deal.reduce((a, r) => a + num(r.total), 0), paid = deal.reduce((a, r) => a + paidOf(r), 0), pct = dealAmt ? Math.min(100, Math.round(paid / dealAmt * 100)) : 0;
+      return `<div class="stat stat-col"><small>Kutipan (Deal)</small><b>${dealAmt ? pct + '% · ' + esc(rm(paid)) : '-'}</b>${dealAmt ? `<div class="pb"><i style="width:${pct}%"></i></div><small>Dikutip ${esc(rm(paid))} daripada ${esc(rm(dealAmt))} · Baki ${esc(rm(Math.max(0, r2(dealAmt - paid))))}</small>` : '<small>Belum ada deal</small>'}</div>`; })();
+  $('#rec-count').textContent = list.length ? list.length + ' rekod' : '';
+  if (!storeReady) { $('#records').innerHTML = `<p class="note">${db === null && checked ? 'Rekod tak tersedia dalam paparan ini. Buka halaman ini dari akaun Claude anda untuk simpan quotation.' : 'Memuatkan rekod…'}</p>`; return; }
+  if (!list.length) { $('#records').innerHTML = '<p class="note">Belum ada quotation disimpan. Isi quotation dalam tab <b>Quotation</b>, kemudian tekan <b>Simpan</b> atau <b>Download PDF</b>. Ia akan muncul di sini.</p>'; return; }
+  const shown = recFilter ? by(recFilter) : list;
+  if (!shown.length) { $('#records').innerHTML = `<p class="note">Tiada quotation berstatus "${esc(recFilter)}".</p>`; return; }
+  $('#records').innerHTML = shown.map((r) => {
+    const deal = (r.status || 'Draft') === 'Deal', paid = paidOf(r), total = num(r.total), pct = total ? Math.min(100, Math.round(paid / total * 100)) : 0, n = (r.pay || []).length;
+    return `<div class="rec">
+    <div style="min-width:0"><div class="no">${esc(r.no)} · ${dmy(r.date)}</div><div class="nm">${esc(r.customer?.name || '-')}</div>
+      <div class="sub">${esc([r.customer?.area, (r.items || []).filter((it) => num(it.kaki) > 0).map((it) => CAT[it.type]?.label).filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</div></div>
+    <div><div class="amt">${rm(r.total)}</div><div style="text-align:right"><span class="chip ${stCls(r.status || 'Draft')}">${esc(r.status || 'Draft')}</span></div></div>
+    ${deal || n ? `<div class="paybar"><div class="pb"><i style="width:${pct}%"></i></div><small>Dibayar ${rm(paid)} · Baki ${rm(Math.max(0, r2(total - paid)))}</small></div>` : ''}
+    <div class="acts"><select data-st="${esc(r.id)}" aria-label="Tukar status ${esc(r.no)}">${STATUS.map((s) => `<option${s === (r.status || 'Draft') ? ' selected' : ''}>${s}</option>`).join('')}</select>
+      <button class="btn" data-act="open" data-id="${esc(r.id)}">Edit</button><button class="btn" data-act="dup" data-id="${esc(r.id)}">Duplicate</button><button class="btn danger" data-act="del" data-id="${esc(r.id)}">Padam</button>
+      ${deal || n ? `<button class="btn paybtn${openPay === r.id ? ' on' : ''}" data-act="pay-open" data-id="${esc(r.id)}">${n ? 'Bayaran (' + n + ')' : '+ Rekod bayaran'}</button>` : ''}</div>
+    ${openPay === r.id ? payPanelHtml(r) : ''}
+  </div>`; }).join('');
+}
+$('#rstat').addEventListener('click', (e) => { const b = e.target.closest('[data-rf]'); if (!b) return; recFilter = b.dataset.rf; renderRecords(); });
+$('#records').addEventListener('input', (e) => { const k = e.target.dataset.pd; if (k) { payDraft ||= { date: today(), amount: '', note: '' }; payDraft[k] = e.target.value; } });
+// ---------- Imbas resit dengan AI (1 Dis 2026) ----------
+// Gambar/PDF resit dihantar kepada Claude (kuota akaun pengguna sendiri) untuk baca jumlah, tarikh, bank, rujukan.
+// Pengguna tetap semak dan tekan "Simpan bayaran" sendiri. Fail resit jadi bukti bayaran.
+let sampleFn = null, canScan = false, scanFile = null, scanBusy = false;
+async function pdfToJpeg(file) {
+  if (!window.pdfjsLib) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, pg = await pdf.getPage(1);
+  const vp0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(2.5, 1600 / Math.max(vp0.width, vp0.height)) });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  await pg.render({ canvasContext: x, viewport: vp }).promise;
+  return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
+}
+const SCAN_PROMPT = `This image is a payment receipt or bank transfer slip from Malaysia (e.g. Maybank2u, CIMB Clicks, DuitNow, FPX, cash deposit).
+Read it and extract the payment the customer made.
+Reply with only JSON in this exact shape:
+{"amount": 13000.00, "date": "2026-11-30", "bank": "Maybank", "ref": "123456789", "payer": "AISYAH BINTI ALI", "ok": true}
+Rules: amount = the transferred/paid amount in RM as a number (not account balance, not fees). date = transaction date as YYYY-MM-DD. bank = bank or method name. ref = reference / transaction number. payer = sender name if shown. Use null for anything not shown. If this is not a payment receipt, reply {"ok": false}.`;
+async function scanReceipt(file) {
+  if (!file || scanBusy || !sampleFn) return;
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+  if (!isPdf && !/^image\//.test(file.type)) { toast('Pilih gambar atau PDF resit'); return; }
+  scanBusy = true; scanFile = file;
+  const lbl = $('#py-scanlbl'), msg = $('#py-scanmsg');
+  if (lbl) lbl.classList.add('busy'); if (msg) msg.textContent = 'AI tengah baca resit… (5–30 saat)';
+  try {
+    const img = isPdf ? await pdfToJpeg(file) : await shrinkImage(file);
+    const d = await sampleFn.json(SCAN_PROMPT, { images: img });
+    if (!d || d.ok === false) { if (msg) msg.textContent = 'Ini tak nampak macam resit bayaran. Isi sendiri, atau cuba gambar lain.'; return; }
+    payDraft ||= { date: today(), amount: '', note: '' };
+    if (num(d.amount) > 0) payDraft.amount = String(num(d.amount));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) payDraft.date = d.date;
+    const bits = [d.bank && 'Transfer ' + String(d.bank).trim(), d.ref && 'Ref ' + String(d.ref).trim(), d.payer && 'dari ' + String(d.payer).trim()].filter(Boolean).join(' · ');
+    const prev = ($('#py-note')?.value || '').trim();
+    payDraft.note = prev && !prev.includes(bits) ? (bits ? prev + ' · ' + bits : prev) : (bits || prev);
+    if ($('#py-amt')) $('#py-amt').value = payDraft.amount; if ($('#py-date')) $('#py-date').value = payDraft.date; if ($('#py-note')) $('#py-note').value = payDraft.note;
+    const miss = [!(num(d.amount) > 0) && 'jumlah', !d.date && 'tarikh'].filter(Boolean);
+    if (msg) msg.textContent = (miss.length ? `Tak jumpa ${miss.join(' & ')} dalam resit, isi sendiri. ` : 'Siap dibaca. ') + 'Semak dulu, kemudian tekan Simpan bayaran. Resit ni jadi bukti.';
+  } catch (e) {
+    const c = e?.code;
+    if (c === 'not_granted' || c === 'sampling_disabled' || c === 'images_unavailable' || c === 'capability_disabled' || c === 'not_declared') { canScan = false; if (lbl) lbl.hidden = true; }
+    if (msg) msg.textContent = c === 'image_rejected' ? 'Gambar tak dapat dibaca. Cuba gambar lain.' : c === 'rate_limited' ? 'Terlalu banyak permintaan. Cuba sekejap lagi, atau isi sendiri.' : c === 'not_granted' ? 'Imbas resit tak dibenarkan. Isi sendiri.' : 'Tak dapat baca resit. Isi sendiri (resit tetap disimpan sebagai bukti).';
+  } finally { scanBusy = false; if (lbl?.isConnected) lbl.classList.remove('busy'); }
+}
+$('#records').addEventListener('change', (e) => { if (e.target.id === 'py-scan') { const f = e.target.files?.[0]; e.target.value = ''; if (f) scanReceipt(f); } });
+// Gambar bukti dikecilkan (maks 1600px, JPEG) sebelum upload; PDF dihantar terus.
+async function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && !/\.(jpe?g|png|webp|heic)$/i.test(file.name || '')) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.82));
+  } catch { return file; } finally { URL.revokeObjectURL(url); }
+}
+async function addPayment(id) {
+  const r = quotes.find((x) => x.id === id); if (!r || payBusy) return;
+  const amount = num($('#py-amt').value), date = $('#py-date').value || today(), note = $('#py-note').value.trim(), file = $('#py-file')?.files?.[0] || scanFile;
+  if (!(amount > 0)) { toast('Isi jumlah bayaran dulu'); $('#py-amt').focus(); return; }
+  payBusy = true; const btn = document.querySelector('[data-act="pay-add"]'); if (btn) { btn.disabled = true; btn.textContent = file ? 'Upload bukti…' : 'Menyimpan…'; }
+  try {
+    let proof = null;
+    if (file && assets) {
+      if (!/^image\//.test(file.type) && file.type !== 'application/pdf') { toast('Bukti mesti gambar atau PDF'); return; }
+      const blob = await shrinkImage(file);
+      const up = await assets.upload(blob, { type: blob.type === 'application/pdf' || file.type === 'application/pdf' ? 'application/pdf' : (blob.type || 'image/jpeg') });
+      proof = { id: up.id, type: up.contentType };
+    }
+    const pay = [...(r.pay || []), { uid: rid(), date, amount, note, proof, at: Date.now() }];
+    await quotesCol.doc(id).update({ pay, updatedAt: Date.now() });
+    payDraft = null; scanFile = null; renderRecords(); toast('Bayaran ' + rm(amount) + ' direkod');
+  } catch (e) {
+    toast(e?.code === 'too_large' ? 'Fail terlalu besar (maks 20MB)' : e?.code === 'unsupported_type' ? 'Jenis fail tak disokong. Guna gambar atau PDF.' : e?.code === 'quota_or_state' ? 'Storan fail penuh.' : 'Tak dapat simpan bayaran. Cuba lagi.');
+  } finally { payBusy = false; if (btn?.isConnected) { btn.disabled = false; btn.textContent = 'Simpan bayaran'; } }
+}
+async function delPayment(btn, id, pid) {
+  if (!btn.classList.contains('confirm')) { btn.classList.add('confirm'); btn.textContent = 'sahkan buang'; setTimeout(() => { if (btn.isConnected) { btn.classList.remove('confirm'); btn.textContent = 'buang'; } }, 4000); return; }
+  const r = quotes.find((x) => x.id === id); if (!r) return; const p = (r.pay || []).find((x) => x.uid === pid);
+  try {
+    await quotesCol.doc(id).update({ pay: (r.pay || []).filter((x) => x.uid !== pid), updatedAt: Date.now() });
+    if (p?.proof?.id && assets) { try { await assets.delete(p.proof.id); } catch {} }
+    toast('Bayaran dibuang');
+  } catch { toast('Tak dapat buang. Cuba lagi.'); }
+}
+// Tukar status di Rekod. Bila jadi Deal: terus buka panel rekod bayaran (user, 1 Dis 2026).
+$('#records').addEventListener('change', async (e) => {
+  const id = e.target.dataset.st; if (!id) return; e.target.blur();
+  const st = e.target.value; await setStatus(id, st);
+  if (st === 'Deal') goPay(id, true);
+});
+function goPay(id, fromDeal) {
+  openPay = id; payDraft = null;
+  const r = quotes.find((x) => x.id === id); if (r && fromDeal) r.status = 'Deal'; // paparan terus, sebelum snapshot db sampai
+  if (tab !== 'r') showTab('r'); else renderRecords();
+  setTimeout(() => { const p = document.querySelector('.paybox'); if (p) { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 60);
+  if (fromDeal) toast('Tahniah, deal! Rekod deposit di sini.');
+}
+
+// ---------- settings ----------
+let priceType = '', confirmReset = false, catChanged = false; // '' = belum pilih item (senarai kosong)
+// Senarai harga: dropdown pilih item, kemudian harga gabungan item itu (boleh ubah). Dropdown tak dibina semula selepas dipilih (iPhone).
+function priceRowsHtml(type) {
+  if (!CAT[type]) return '';
+  const c = CAT[type], inp = (f, key, v) => `<input type="number" inputmode="decimal" min="0" step="1" data-pr="${type}|${f}|${key}" value="${esc(v || '')}" placeholder="0" aria-label="${esc(priceKeyLabel(type, key))}">`;
+  // Countertop/backsplash: harga terus boleh ubah. Kabinet: papar harga + butang Edit (buka borang yang sama dengan data terisi).
+  const per = c.sqft ? '/sqft' : '/kaki';
+  const rows = c.top
+    ? Object.keys(c.rates).map((key) => `<div class="prow one"><span>${esc(priceKeyLabel(type, key))}</span><label>RM sekaki${inp('rates', key, c.rates[key])}</label></div>`).join('')
+    : Object.keys(c.rates).map((key) => `<div class="prow pv"><span>${esc(priceKeyLabel(type, key))}</span><b>RM${c.rates[key]}${per}${c.std ? `<small>Standard RM${c.std[key] ?? c.rates[key]}</small>` : ''}</b><button class="btn sm" data-act="edit-price" data-id="${esc(key)}">Edit</button></div>`).join('');
+  const tall = c.wall ? `<div class="prow-h">Tambahan sekaki bila tinggi lebih ${WALL_MAX_H} kaki</div>` + Object.keys(TALL_ADD).map((k) => `<div class="prow one"><span>Pintu ${esc(DOOR[k] || k)}</span><label>+ RM${`<input type="number" inputmode="decimal" min="0" step="1" data-tall="${k}" value="${esc(TALL_ADD[k])}">`}</label></div>`).join('') : '';
+  // Item sendiri: nama boleh diubah di sini; kira ikut diubah dalam borang Edit. Item boleh dibuang.
+  const head = c.custom ? `<label class="f">Nama item<input id="cn-${type}" data-cu="${type}" data-k="label" value="${esc(c.label)}"></label>` : '';
+  const foot = c.custom ? `<div><button class="lnk" data-act="del-cust" data-id="${type}">Buang item "${esc(c.label)}"</button></div>` : '';
+  return head + (rows || '<p class="pnote">Belum ada harga.</p>') + tall + foot;
+}
+const ptOpts = () => `<option value="" disabled${priceType ? '' : ' selected'}>— Sila pilih item —</option>` + Object.entries(CAT).filter(([, c]) => !c.hidden).map(([k, c]) => `<option value="${k}"${k === priceType ? ' selected' : ''}>${esc(c.label)}${c.custom ? (c.sqft ? ' (sqft)' : ' (kaki)') : ''}</option>`).join('');
+// Borang "+ Tambah item": pilih item sedia ada atau item baru → body → pintu → kira ikut → harga.
+// edit = { type, key } untuk ubah harga sedia ada (borang sama, data terisi); tanpa edit = tambah baru.
+function addFormHtml(edit) {
+  const opt = (o, cur) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  const [eb, ed] = edit ? edit.key.split('/') : [], ec = edit && CAT[edit.type];
+  const items = edit ? `<option value="${edit.type}" selected>${esc(ec.label)}</option>`
+    : `<option value="__new" selected>+ Item baru (taip nama)</option>` + Object.entries(CAT).filter(([, c]) => !c.hidden && !c.top).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join('');
+  const canDel = edit && (ec.custom || !(edit.key in PRICE_DEF.cat[edit.type].rates));
+  return `<div class="padd" id="addf"${edit ? ` data-edit="${edit.type}|${edit.key}"` : ''}>
+    <div class="prow-h" style="margin:0">${edit ? 'Edit harga' : 'Tambah item'}</div>
+    <label class="f">Item<select id="af-t"${edit ? ' disabled' : ''}>${items}</select></label>
+    <div id="af-nw"><label class="f">Nama item baru<input id="af-n" placeholder="cth. Wall Panel"></label></div>
+    <div class="two-eq"><label class="f">Body<select id="af-b">${opt(BODY, eb)}</select></label><label class="f">Pintu<select id="af-d">${opt(DOOR, ed)}</select></label></div>
+    <div class="two-eq"><label class="f">Kira ikut<select id="af-u"><option value="kaki">Per kaki</option><option value="sqft">Per sqft</option></select></label>
+      <label class="f"><span id="af-rl">Harga (RM)</span><input id="af-r" type="number" inputmode="decimal" min="0" step="1" value="${edit ? esc(ec.rates[edit.key]) : ''}"></label></div>
+    <div class="two-eq" id="af-sw" hidden><span></span><label class="f">Harga standard (RM)<input id="af-s" type="number" inputmode="decimal" min="0" step="1" placeholder="sama" value="${edit && ec.std ? esc(ec.std[edit.key] ?? '') : ''}"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="add-price">${edit ? 'Simpan' : 'Tambah'}</button>${canDel ? '<button class="btn danger" data-act="del-combo-form">Buang</button>' : ''}<button class="btn" data-act="add-cancel">Batal</button></div></div>`;
+}
+// Tunjuk/sorok medan borang ikut item dipilih (select tak dibina semula: iPhone).
+// Kira ikut: item baru = pilih; item sendiri = ikut item (boleh tukar); item asal (dapur, wardrobe…) = per kaki sahaja.
+function syncAddForm() {
+  const t = $('#af-t')?.value; if (!t) return; const c = CAT[t], isNew = t === '__new', u = $('#af-u');
+  $('#af-nw').hidden = !isNew; $('#af-sw').hidden = !(c && c.std);
+  if (!isNew) u.value = c.sqft ? 'sqft' : 'kaki';
+  u.disabled = !isNew && !c.custom;
+  $('#af-rl').textContent = c && c.std ? 'Harga full height (RM)' : 'Harga (RM)';
+}
+// Butang "+ Tambah item" keluar selepas item dipilih (user, 30 Nov 2026).
+const addBtnHtml = () => priceType ? '<button class="btn add" data-act="add-open">+ Tambah item</button>' : '';
+const closeAddForm = () => { $('#addw').innerHTML = addBtnHtml(); };
+function renderPriceSection() { $('#pt').innerHTML = ptOpts(); $('#prows').innerHTML = priceRowsHtml(priceType); closeAddForm(); }
+// Senarai aksesori dalam tab Senarai Harga: papar + Edit (borang sama untuk tambah/ubah).
+const accAddBtn = '<button class="btn add" data-act="acc-open">+ Tambah aksesori</button>';
+const accRowsHtml = () => Object.entries(ACCS).filter(([, a]) => !a.hidden).map(([k, a]) => `<div class="prow pv"><span>${esc(a.label)}<small class="sc">${esc(ACC_SCOPE[a.scope] || '')}</small></span><b>${num(a.price) ? 'RM' + num(a.price) : 'Free'}</b><button class="btn sm" data-act="acc-edit" data-id="${k}">Edit</button></div>`).join('');
+function accFormHtml(k) {
+  const a = k ? ACCS[k] : null, fixed = a && !a.custom;
+  const sc = Object.entries(ACC_SCOPE).filter(([s]) => s !== 'base' || (a && a.scope === 'base')).map(([s, l]) => `<option value="${s}"${(a ? a.scope : 'all') === s ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  return `<div class="padd" id="accf"${k ? ` data-edit="${k}"` : ''}>
+    <div class="prow-h" style="margin:0">${k ? 'Edit aksesori' : 'Tambah aksesori'}</div>
+    <label class="f">Nama aksesori<input id="ac-n" placeholder="cth. Pull-out basket" value="${a ? esc(a.label) : ''}"${fixed ? ' disabled' : ''}></label>
+    <div class="two-eq"><label class="f">Untuk<select id="ac-s"${fixed ? ' disabled' : ''}>${sc}</select></label>
+      <label class="f">Harga (RM)<input id="ac-p" type="number" inputmode="decimal" min="0" step="1" placeholder="kosong = free" value="${a && num(a.price) ? num(a.price) : ''}"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="acc-save">${k ? 'Simpan' : 'Tambah'}</button>${a && a.custom ? '<button class="btn danger" data-act="acc-del">Buang</button>' : ''}<button class="btn" data-act="acc-cancel">Batal</button></div></div>`;
+}
+const closeAccForm = () => { $('#aaddw').innerHTML = accAddBtn; $('#arows').innerHTML = accRowsHtml(); };
+// Tab "Senarai Harga" (asing dari Tetapan Syarikat sejak 30 Nov 2026)
+function renderPrices() {
+  $('#prices').innerHTML = `<h2>Senarai harga <small>harga asal setiap item; masih boleh ubah dalam quotation</small></h2>
+    <label class="f">Item<select id="pt">${ptOpts()}</select></label>
+    <div id="prows" class="prows">${priceRowsHtml(priceType)}</div>
+    <div id="addw" style="margin-top:10px">${addBtnHtml()}</div>
+    <p class="pnote">Harga baru dipakai untuk item yang ditambah selepas ini. Quotation lama tak berubah.</p>
+    <h2 style="margin-top:8px">Aksesori <small>tick dalam setiap kabinet; harga kosong = free</small></h2>
+    <div id="arows" class="prows">${accRowsHtml()}</div>
+    <div id="aaddw">${accAddBtn}</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" data-act="save-settings">Simpan senarai harga</button>
+      <span class="sub" style="color:var(--muted);font-size:13px">${storeReady ? 'Disimpan dalam rekod peribadi anda.' : 'Hanya untuk sesi ini (rekod tak tersedia).'}</span></div>
+    <h2 style="margin-top:8px">Reset harga <small>kalau tersalah ubah</small></h2>
+    <div><button class="btn danger" data-act="reset-prices">Kosongkan semua harga</button></div>`;
+}
+// User (1 Dis 2026): maklumat syarikat & bank dikunci; tekan "Edit maklumat" dulu, kemudian "Simpan".
+let setEdit = false;
+function editInfo() { setEdit = true; renderSettings(); const i = $('#s-biz'); if (i) i.focus(); }
+function renderSettings() {
+  const s = settings, f = (k, l, ph = '', type = 'text', extra = '') => `<label class="f">${l}<input id="s-${k}" data-s="${k}" type="${type}" ${extra} placeholder="${esc(setEdit ? ph : '')}" value="${esc(s[k])}"${setEdit ? '' : ' readonly'}></label>`;
+  $('#settings').innerHTML = `<h2>Logo syarikat <small>keluar di kepala PDF dan watermark</small></h2>
+    <div class="logobox">${logo ? `<img src="${logo.g}" alt="Logo syarikat">` : '<div class="nologo">LOGO</div>'}<div><b>${logo ? 'Logo anda' : 'Belum ada logo'}</b><span>Logo bulat atau segi empat sama paling cantik. PNG latar lutsinar lebih baik.</span></div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label class="btn" style="cursor:pointer">${logo ? 'Tukar logo' : 'Upload logo'}<input type="file" accept="image/*" id="logo-file" hidden></label>
+      ${logo ? '<button class="btn danger" data-act="del-logo">Buang logo</button>' : ''}
+      ${setEdit ? '' : '<button class="btn primary" data-act="edit-info" style="margin-left:auto">✎ Edit maklumat</button>'}</div>
+    <h2 style="margin-top:8px">Maklumat syarikat <small>keluar di kepala PDF</small></h2>
+    <div class="row">${f('biz', 'Nama bisnes', 'cth. Syarikat Kabinet Anda')}${f('ssm', 'No. SSM', 'cth. 202401234567 (AB1234567-X)')}</div>
+    <div class="row">${f('address', 'Alamat', 'cth. No 1, Jalan ..., Klang')}</div>
+    <div class="row">${f('wa', 'Telefon / WhatsApp', 'cth. 012-345 6789', 'tel')}${f('email', 'Emel', 'pilihan', 'email')}</div>
+    <h2 style="margin-top:8px">Akaun bank <small>keluar di "Payment instructions"</small></h2>
+    <div class="row">${f('bankName', 'Bank', 'cth. Maybank')}${f('bankHolder', 'Nama akaun')}${f('bankAcct', 'No. akaun', 'taip no. akaun', 'text', 'inputmode="numeric" autocomplete="off"')}</div>
+    <h2 style="margin-top:8px">Terma quotation <small>keluar di bawah PDF</small></h2>
+    <div class="row">${f('payL1', 'Bayaran 1', 'Deposit (to start work)')}${f('payP1', '%', '50', 'number', 'inputmode="decimal" min="0" max="100"')}</div>
+    <div class="row">${f('payL2', 'Bayaran 2', 'Before installation')}${f('payP2', '%', '40', 'number', 'inputmode="decimal" min="0" max="100"')}</div>
+    <div class="row">${f('payL3', 'Bayaran 3', 'Upon completion')}${f('payP3', '%', '10', 'number', 'inputmode="decimal" min="0" max="100"')}</div>
+    <div class="row">${f('tValid', 'Harga sah (hari)', '7', 'number', 'inputmode="numeric" min="1"')}${f('tagline', 'Tagline bawah PDF (pilihan)', 'cth. Custom built for your needs')}</div>
+    <div class="row">${f('tDone', 'Tempoh siap', 'cth. Completion: 4-6 weeks after deposit')}</div>
+    <div class="row">${f('tIncl', 'Harga termasuk', 'cth. Price includes delivery and installation.')}</div>
+    <div class="row">${f('tNote', 'Nota lain', 'cth. Please make deposit to lock the agreed price.')}</div>
+    <h2 style="margin-top:8px">Tandatangan <small>keluar di atas "Authorized signature"</small></h2>
+    <div class="signbox">${sign ? `<img src="${sign.img}" alt="Tandatangan anda">` : '<span>Belum ada tandatangan</span>'}</div>
+    ${setEdit ? `<p style="color:var(--muted);font-size:13px;margin:0">Tips: sign dengan pen hitam atas kertas putih, ambil gambar yang terang. Latar putih dibuang automatik.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label class="btn" style="cursor:pointer">${sign ? 'Tukar gambar' : 'Pilih gambar tandatangan'}<input type="file" accept="image/*" id="sign-file" hidden></label>
+      ${sign ? '<button class="btn danger" data-act="del-sign">Buang</button>' : ''}
+      <button class="btn primary" data-act="save-settings" style="margin-left:auto">Simpan</button></div>
+    ${storeReady ? '' : '<p style="color:var(--muted);font-size:13px;margin:0">Tetapan hanya untuk sesi ini (rekod tak tersedia).</p>'}` : ''}`;
+}
+const onSettingsInput = (e) => {
+  const d = e.target.dataset;
+  if (d.s) { settings[d.s] = e.target.value; renderPaper(); return; }
+  if (d.pr) { const [type, f, key] = d.pr.split('|'), v = num(e.target.value); if (CAT[type]?.[f] && v > 0) CAT[type][f][key] = v; return; }
+  if (d.tall) { const v = num(e.target.value); if (e.target.value !== '' && v >= 0) TALL_ADD[d.tall] = v; return; }
+  if (d.cu && CAT[d.cu]) {
+    const c = CAT[d.cu]; catChanged = true;
+    if (d.k === 'label') { c.label = c.en = e.target.value.trim() || 'Item baru'; c.intro = c.label.toLowerCase(); }
+    if (d.k === 'unit') c.sqft = e.target.value === 'sqft';
+    // kemas kini nama dalam dropdown Item tanpa bina semula
+    const o = [...$('#pt').options].find((x) => x.value === d.cu); if (o) o.textContent = c.label + (c.sqft ? ' (sqft)' : ' (kaki)');
+  }
+};
+const onSettingsChange = (e) => {
+  if (e.target.id === 'sign-file') { setSign(e.target.files?.[0]); e.target.value = ''; return; }
+  if (e.target.id === 'logo-file') { setLogo(e.target.files?.[0]); e.target.value = ''; return; }
+  if (e.target.tagName === 'SELECT') e.target.blur(); // tutup senarai pilihan di iPhone
+  if (e.target.id === 'pt') { priceType = e.target.value; $('#prows').innerHTML = priceRowsHtml(priceType); if (!$('#addf') || $('#addf').dataset.edit) closeAddForm(); return; }
+  if (e.target.id === 'af-t') { syncAddForm(); return; }
+  // harga kosong/0 bila keluar dari kotak: pulangkan nilai semasa
+  const d = e.target.dataset;
+  if (d.pr) { const [type, f, key] = d.pr.split('|'); e.target.value = CAT[type][f][key]; }
+  if (d.tall) e.target.value = TALL_ADD[d.tall];
+};
+for (const el of [$('#settings'), $('#prices')]) { el.addEventListener('input', onSettingsInput); el.addEventListener('change', onSettingsChange); }
+async function saveSettings() {
+  if (tab === 's') { const s = [1, 2, 3].reduce((a, i) => a + num(settings['payP' + i]), 0); if (Math.round(s) !== 100) { toast('Jadual bayaran mesti jumlah 100% (sekarang ' + s + '%)'); return; } }
+  if (!storeReady) { toast('Tetapan dipakai untuk sesi ini sahaja'); return; }
+  try { await settingsDoc.set({ ...settings, prices: priceOverrides() }); toast(tab === 'p' ? 'Senarai harga disimpan' : 'Maklumat disimpan'); } catch { toast('Tak dapat simpan tetapan. Cuba lagi.'); return; }
+  if (tab === 's') { setEdit = false; renderSettings(); hdLogo(); renderPaper(); }
+}
+// tekan kotak yang dikunci: beri tahu cara edit
+$('#settings').addEventListener('click', (e) => { if (e.target.matches('input[readonly][data-s]')) toast('Tekan "Edit maklumat" dulu untuk ubah.'); });
+async function resetPrices() {
+  if (!confirmReset) { confirmReset = true; toast('Tekan "Kosongkan semua harga" sekali lagi untuk sahkan.'); setTimeout(() => { confirmReset = false; }, 4000); return; }
+  confirmReset = false; applyPrices({}); $('#prows').innerHTML = priceRowsHtml(priceType); if ($('#arows')) closeAccForm();
+  if (storeReady) { try { await settingsDoc.set({ ...settings, prices: priceOverrides() }); } catch { toast('Tak dapat simpan. Cuba lagi.'); return; } }
+  toast('Semua harga dikosongkan.');
+}
+// Gambar tandatangan: kecilkan, buang latar terang, potong ke dakwat, simpan sebagai PNG.
+async function setSign(file) {
+  if (!file) return;
+  let url;
+  try {
+    url = URL.createObjectURL(file);
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 900 / im.width, 500 / im.height), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h), p = d.data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const i = (yy * w + xx) * 4, lum = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2];
+      const a = p[i + 3] < 30 ? 0 : Math.max(0, Math.min(255, (175 - lum) * 2.4));
+      p[i] = 15; p[i + 1] = 23; p[i + 2] = 42; p[i + 3] = a;
+      if (a > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+    }
+    if (x1 < 0) { toast('Tak nampak tandatangan dalam gambar. Cuba gambar yang lebih terang.'); return; }
+    cx.putImageData(d, 0, 0);
+    const pad = 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, s2 = Math.min(1, 480 / cw, 200 / ch);
+    const out = document.createElement('canvas'); out.width = Math.max(1, Math.round(cw * s2)); out.height = Math.max(1, Math.round(ch * s2));
+    out.getContext('2d').drawImage(cv, x0, y0, cw, ch, 0, 0, out.width, out.height);
+    sign = { img: out.toDataURL('image/png'), w: out.width, h: out.height };
+    if (storeReady) await signDoc.set(sign);
+    renderSettings(); renderPaper(); toast(storeReady ? 'Tandatangan disimpan' : 'Tandatangan dipakai untuk sesi ini');
+  } catch { toast('Gambar tak dapat dibaca. Cuba fail PNG atau JPG.'); }
+  finally { if (url) URL.revokeObjectURL(url); }
+}
+// Logo syarikat: muat dalam kotak 300×300 (tak herot), simpan 2 versi JPEG: latar hijau (header PDF) dan latar putih (watermark).
+async function setLogo(file) {
+  if (!file) return;
+  let url;
+  try {
+    url = URL.createObjectURL(file);
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const S = 300, k = Math.min(S / im.width, S / im.height), w = Math.round(im.width * k), h = Math.round(im.height * k);
+    const make = (bg) => { const c = document.createElement('canvas'); c.width = S; c.height = S; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, S, S); x.imageSmoothingQuality = 'high'; x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h); return c.toDataURL('image/jpeg', 0.85); };
+    logo = { g: make('#123D24'), w: make('#FFFFFF') };
+    if (storeReady) await logoDoc.set(logo);
+    renderSettings(); renderPaper(); hdLogo(); toast(storeReady ? 'Logo disimpan' : 'Logo dipakai untuk sesi ini');
+  } catch { toast('Gambar tak dapat dibaca. Cuba fail PNG atau JPG.'); }
+  finally { if (url) URL.revokeObjectURL(url); }
+}
+async function delLogo() {
+  try { if (storeReady) await logoDoc.delete(); logo = null; renderSettings(); renderPaper(); hdLogo(); toast('Logo dibuang'); } catch { toast('Tak dapat buang. Cuba lagi.'); }
+}
+async function delSign() {
+  try { if (storeReady) await signDoc.delete(); sign = null; renderSettings(); renderPaper(); toast('Tandatangan dibuang'); } catch { toast('Tak dapat buang. Cuba lagi.'); }
+}
+
+// ---------- PDF ----------
+const L1 = (s) => String(s ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x00-\xFF]/g, '');
+function buildPdf() {
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const s = settings, c = calc(q), W = 210, M = 15, R = W - M, BOT = 276, LH = 4.4;
+  const INK = [17, 24, 39], MUT = [75, 85, 99], LINE = [203, 208, 214], HEAD = [241, 243, 245];
+  const font = (st, sz, col) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...col); };
+  const money = (n) => 'RM ' + (n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const right = (t, x, yy) => doc.text(t, x, yy, { align: 'right' });
+  const G = [18, 61, 36], OAK = [217, 165, 91], CREAM = [246, 238, 220], SOFT = [215, 227, 218];
+  // watermark logo pudar di tengah setiap muka surat (dilukis dulu supaya duduk di bawah teks)
+  const wmark = () => { if (!logo) return; try { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.05 })); doc.addImage(logo.w, 'JPEG', (W - 120) / 2, 95, 120, 120, 'wm'); doc.restoreGraphicsState(); } catch {} };
+  wmark();
+  // header C2: jalur hijau (logo + nama + detail), garis oak, jalur QUOTATION kiri / nombor kanan
+  const HH = 24;
+  doc.setFillColor(...G); doc.rect(0, 0, W, HH + 8.4, 'F');
+  if (logo) doc.addImage(logo.g, 'JPEG', M, 3, 18, 18, 'lg');
+  const tx0 = logo ? M + 22 : M;
+  font('bold', 13, CREAM); doc.text(L1((s.biz || 'Business name').toUpperCase()), tx0, 9.2, { charSpace: 0.3 });
+  font('normal', 8, SOFT);
+  const meta = [s.address, [s.wa && 'Tel: ' + s.wa, s.email && 'Email: ' + s.email].filter(Boolean).join('     '), s.ssm && 'SSM No: ' + s.ssm].filter(Boolean);
+  meta.slice(0, 3).forEach((m, i) => doc.text(doc.splitTextToSize(L1(m), R - tx0)[0], tx0, 13.6 + i * 3.6));
+  doc.setFillColor(...OAK); doc.rect(0, HH, W, 0.9, 'F');
+  font('bold', 10.5, CREAM); doc.text('QUOTATION', M, HH + 6, { charSpace: 2.2 });
+  font('bold', 10, OAK); right(L1(q.no || ''), R, HH + 6);
+  let y = HH + 8.4 + 9;
+  // pelanggan + no. quotation
+  const ty = y;
+  font('bold', 10, INK); doc.text('To,', M, y); y += 5;
+  font('normal', 10, INK); [q.customer.name, q.customer.area, q.customer.phone && 'Tel: ' + q.customer.phone].filter(Boolean).forEach((t) => { doc.text(L1(t), M, y); y += 4.8; });
+  [['Date:', dmyE(q.date)], ['Valid until:', dmyE(plusDays(q.date, 7))]].forEach(([k, v], i) => {
+    font('normal', 10, INK); right(L1(v), R, ty + i * 5.5); const vw = doc.getTextWidth(L1(v)); font('bold', 10, INK); right(k, R - vw - 3, ty + i * 5.5); });
+  y = Math.max(y, ty + 2 * 5.5) + 4;
+  font('normal', 10, INK); doc.text('Dear Sir/Mam,', M, y); y += 7;
+  doc.text('Thank you for your valuable inquiry. We are pleased to quote as below:', M, y); y += 6;
+  // jadual
+  const X = { n: M + 2, d: M + 10, q: M + 112, p: M + 146, t: R - 2 }, DW = 92;
+  const head = () => { doc.setFillColor(...HEAD); doc.rect(M, y, R - M, 8, 'F'); doc.setDrawColor(...MUT); doc.setLineWidth(.3); doc.line(M, y, R, y); doc.line(M, y + 8, R, y + 8);
+    font('bold', 9, INK); doc.text('#', X.n, y + 5.3); doc.text('DESCRIPTION', X.d, y + 5.3); doc.text('QTY', X.q, y + 5.3, { align: 'center' }); right('PRICE', X.p, y + 5.3); right('TOTAL', X.t, y + 5.3); y += 8; };
+  const need = (h, withHead) => { if (y + h > BOT) { doc.addPage(); wmark(); y = 18; if (withHead) head(); } };
+  const line = (t, st, sz, col) => { need(LH, true); y += LH; font(st, sz, col); doc.text(t, X.d, y); };
+  const para = (t, st, sz, col) => { font(st, sz, col); doc.splitTextToSize(L1(t), DW).forEach((l) => line(l, st, sz, col)); };
+  head();
+  let rn = 0;
+  docGroups(q).forEach((g) => {
+  if (g.head) { need(26, true); doc.setFillColor(247, 244, 238); doc.rect(M, y + 1.5, R - M, 7.5, 'F'); font('bold', 10, INK); doc.text(L1(g.head.toUpperCase()), X.n, y + 6.6); y += 9; doc.setDrawColor(...MUT); doc.setLineWidth(.3); doc.line(M, y, R, y); }
+  g.rows.forEach((r) => { const i = rn++;
+    need(16, true); y += 6;
+    font('normal', 10, INK); doc.text(String(i + 1), X.n, y); doc.text('1', X.q, y, { align: 'center' }); right(money(r.total), X.p, y); right(money(r.total), X.t, y);
+    font('bold', 10.5, INK); const tl = doc.splitTextToSize(L1(r.title), DW); doc.text(tl[0], X.d, y); tl.slice(1).forEach((t) => line(t, 'bold', 10.5, INK));
+    if (r.intro) para(r.intro, 'normal', 9.5, MUT);
+    r.blocks.forEach((b, bi) => { if (bi) y += 2.6; b.forEach((t) => para(t, 'normal', 9.5, MUT)); });
+    y += 4; doc.setLineDashPattern([0.5, 0.8], 0); doc.setDrawColor(...LINE); doc.line(M, y, R, y); doc.setLineDashPattern([], 0);
+  });
+  if (g.head) { need(10, true); font('bold', 10, INK); doc.text(L1('Subtotal ' + g.head), X.d, y + 5.5); right(money(g.total), X.t, y + 5.5); y += 8; doc.setDrawColor(...MUT); doc.setLineWidth(.3); doc.line(M, y, R, y); y += 2; }
+  });
+  // jumlah
+  const tx = M + 95;
+  y += 3; need(c.disc ? 25 : 11);
+  if (c.disc) {
+    font('normal', 10, INK); doc.text('Subtotal', tx + 3, y + 5); right(money(c.sub), X.t, y + 5); y += 6.5;
+    doc.text('Discount' + (q.disc.mode === 'pct' ? ` (${num(q.disc.value)}%)` : ''), tx + 3, y + 5); right('- ' + money(c.disc), X.t, y + 5); y += 7.5;
+  }
+  doc.setFillColor(...HEAD); doc.rect(tx, y, R - tx, 9, 'F'); doc.setDrawColor(...MUT); doc.line(tx, y, R, y); doc.line(tx, y + 9, R, y + 9);
+  font('bold', 11, INK); doc.text('GRAND TOTAL', tx + 3, y + 6.2); right(money(c.total), X.t, y + 6.2); y += 17;
+  // jadual bayaran
+  need(24); font('bold', 10.5, INK); doc.text('PAYMENT SCHEDULE', M, y); y += 5.5; font('normal', 10, INK);
+  PAY().forEach((k, i) => { doc.text(k, M, y); right(money(c.pay[i]), M + 95, y); y += 5; });
+  y += 4;
+  // terma
+  font('normal', 10, INK);
+  const tls = TERMS(q).map((t) => doc.splitTextToSize(L1(t), R - M));
+  need(tls.reduce((a, l) => a + l.length * 4.6 + 2.4, 0));
+  tls.forEach((ls) => { doc.text(ls, M, y); y += ls.length * 4.6 + 2.4; });
+  y += 1; need(6); doc.text(L1(CLOSING), M, y); y += 11;
+  // payment instructions + tandatangan
+  const sw = sign ? Math.min(45, 20 * sign.w / sign.h) : 0, sh = sign ? sw * sign.h / sign.w : 14;
+  need(Math.max(22, sh + 18));
+  const by = y, bank = [['Acc Name', s.bankHolder], ['Acc No', s.bankAcct], ['Bank Name', s.bankName]].filter(([, v]) => v && String(v).trim());
+  if (bank.length) { font('bold', 10.5, INK); doc.text('PAYMENT INSTRUCTIONS', M, y); font('normal', 9.5, INK); let py = y + 5; bank.forEach(([k, v]) => { doc.text(L1(k + ' : ' + v), M, py); py += 4.4; }); }
+  font('bold', 10.5, INK); right(L1('For, ' + String(s.biz || '').toUpperCase()), R, by);
+  let sy = by + 4;
+  if (sign) { try { doc.addImage(sign.img, 'PNG', R - sw - 6, sy, sw, sh); } catch {} sy += sh + 3; }
+  else { sy += 14; doc.setDrawColor(...MUT); doc.line(R - 55, sy, R, sy); sy += 3; }
+  font('normal', 9.5, INK); right('AUTHORIZED SIGNATURE', R, sy + 2);
+  // footer
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) {
+    doc.setPage(p); doc.setFillColor(...CREAM); doc.rect(0, 284, W, 8, 'F');
+    { const T = tagl(); if (T) { font('bold', 8, G); doc.text(T, (W - doc.getTextWidth(T) - (T.length - 1)) / 2, 289.2, { charSpace: 1 }); } }
+    font('normal', 8, [120, 126, 134]); right(`Page ${p} of ${n}`, R, 289.2);
+  }
+  return doc.output('blob');
+}
+function pdfReady() {
+  if (!q.customer.name.trim()) { toast('Isi nama pelanggan dulu'); $('#c-name')?.focus(); return false; }
+  if (!q.items.some((it) => lineTotal(it) > 0)) { toast('Isi sekurang-kurangnya satu kabinet (panjang + harga)'); return false; }
+  const np = q.items.find((it) => num(it.kaki) > 0 && missPick(it)); if (np) { toast(`Item ${q.items.indexOf(np) + 1}: pilih ${missPick(np)} dulu`); document.querySelector(`[data-card="${np.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  const bad = q.items.find(missingRate); if (bad) { toast('Taip harga sekaki untuk ' + itemTitle(bad)); document.getElementById('r-' + bad.uid)?.focus(); return false; }
+  if (!window.jspdf) { toast('Pembina PDF tak dapat dimuat. Semak internet dan muat semula.'); return false; }
+  return true;
+}
+const pdfName = () => `${q.no} ${q.customer.name}`.replace(/[^\w\- .]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) + '.pdf';
+// Share PDF: menu share telefon (WhatsApp, Telegram, email). Tiada await sebelum navigator.share sebab iPhone
+// hanya benarkan share terus dari tekanan butang. Kalau share tak dibenarkan dalam paparan ini, PDF dimuat turun.
+function sharePdf() {
+  if (!pdfReady()) return;
+  let blob; try { blob = buildPdf(); } catch { toast('PDF tak dapat dibuat. Cuba lagi.'); return; }
+  const name = pdfName(), file = new File([blob], name, { type: 'application/pdf' });
+  const fallback = async (why) => {
+    if (!dl) { toast('Share dan download tak tersedia dalam paparan ini'); return; }
+    // Dalam app Claude iPhone, dl.save terus buka menu share iPhone (WhatsApp dll). Dalam Safari/Chrome ia jadi download.
+    try { await dl.save({ filename: name, data: blob }); toast('PDF ' + q.no + ' sedia. Tukar status ke "Dihantar" bila dah hantar.'); }
+    catch (e) { if (e?.code !== 'declined') toast('PDF tak dapat disimpan. Cuba lagi.'); }
+  };
+  // Ikut cara asal (sebelum V20): terus guna dl.save. Dalam app Claude ia buka menu share iPhone.
+  // navigator.share dalam iframe claude.ai boleh bagi menu yang tak lengkap atau ditolak, jadi tak digunakan lagi.
+  if (navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file], title: name }).catch((e) => { if (e?.name !== 'AbortError') fallback(); }); return; }
+  fallback();
+}
+async function makePdf() {
+  if (!pdfReady()) return;
+  if (storeReady) { const ok = await save(true); if (!ok) return; } else if (!q.no) q.no = 'QT-' + q.date.slice(0, 4) + '-DRAF';
+  if (!dl) { toast('Download tak tersedia dalam paparan ini'); return; }
+  const btn = $('#btn-pdf'); btn.disabled = true;
+  try {
+    const blob = buildPdf();
+    const name = pdfName();
+    await dl.save({ filename: name, data: blob });
+    toast('PDF sedia · ' + q.no + '. Hantar kepada pelanggan, dan tukar status ke "Dihantar".');
+  } catch (e) {
+    if (e?.code === 'declined') return;
+    toast(e?.code === 'rate_limited' ? 'Tunggu sekejap, cuba lagi' : 'PDF tak dapat disimpan dalam paparan ini');
+  } finally { btn.disabled = false; }
+}
+
+// ---------- leads (dari laporan Threads, ditulis oleh task 9am/9pm) ----------
+const LSTAT = [['new', 'Baru'], ['replied', 'Dah reply'], ['dm', 'Customer DM'], ['quote', 'Quotation'], ['deal', 'Deal'], ['lost', 'Tak jadi']];
+const LRANK = { hot: '🔥 Panas', mid: '🟡 Sederhana', low: '⚪ Lemah' };
+const LRANK_ORDER = { hot: 0, mid: 1, low: 2 };
+let leads = [], leadsCol = null, leadsLoaded = false, leadFilter = '';
+const fmtD = (d) => { if (!d) return ''; const [y, m, day] = d.split('-').map(Number); return day + ' ' + ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][m - 1] + ' ' + y; };
+const sortLeads = (a, b) => (b.date || '').localeCompare(a.date || '') || (b.sesi === 'Malam') - (a.sesi === 'Malam') || (LRANK_ORDER[a.rank] ?? 3) - (LRANK_ORDER[b.rank] ?? 3);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function updateLeadBadge() { const n = leads.filter((l) => (l.status || 'new') === 'new').length, b = $('#lead-n'); b.textContent = n; b.hidden = !n; }
+async function setLeadStatus(id, s) {
+  if (!leadsCol) return;
+  try { await leadsCol.doc(id).update({ status: s, statusAt: new Date().toISOString() }); } catch { toast('Status lead tak dapat disimpan. Cuba lagi.'); }
+}
+const noteTimers = {};
+function queueNote(id, value, savedEl) {
+  clearTimeout(noteTimers[id]); savedEl.textContent = 'Menaip…';
+  noteTimers[id] = setTimeout(async () => { try { await leadsCol.doc(id).update({ note: value }); savedEl.textContent = 'Nota disimpan'; } catch { savedEl.textContent = 'Nota gagal disimpan'; } }, 900);
+}
+let confirmLead = '';
+function quoteFromLead(l) {
+  if (dirty && confirmLead !== l.id) { confirmLead = l.id; toast('Quotation semasa belum disimpan. Tekan "Buat quotation" sekali lagi untuk teruskan.'); setTimeout(() => { confirmLead = ''; }, 4000); return; }
+  confirmLead = '';
+  q = newQuote(); q.leadId = l.id;
+  q.customer.name = '@' + (l.user || '');
+  if (l.location && !/tak dinyatakan/i.test(l.location)) q.customer.area = l.location;
+  dirty = true; renderEditor(); refresh(); showTab('q'); window.scrollTo(0, 0);
+  if (['new', 'replied', 'dm'].includes(l.status || 'new')) setLeadStatus(l.id, 'quote');
+  toast('Quotation baru untuk @' + (l.user || '') + '. Tukar nama sebenar bila dapat.');
+}
+function leadCard(l) {
+  const st = l.status || 'new';
+  const c = el('article', 'lcard ' + (l.rank || 'low') + (st === 'deal' || st === 'lost' ? ' closed' : ''));
+  const top = el('div', 'top');
+  top.append(el('span', 'rank', LRANK[l.rank] || LRANK.low), el('span', 'handle', '@' + (l.user || '')), el('span', 'meta', [l.location, fmtD(l.date) + (l.sesi ? ' · ' + l.sesi : '')].filter(Boolean).join(' · ')));
+  const sum = el('p', '', l.summary || '');
+  const rw = el('div'); const reply = el('div', 'reply', l.reply || ''); rw.append(el('span', 'lbl', 'Draf reply'), reply);
+  const acts = el('div', 'acts');
+  const cp = el('button', 'btn', 'Copy reply'); cp.type = 'button';
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(l.reply || ''); toast('Reply disalin'); } catch { const r = document.createRange(); r.selectNodeContents(reply); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Teks dipilih, tekan Copy'); } };
+  acts.append(cp);
+  if (typeof l.url === 'string' && l.url.startsWith('https://')) { const a = el('a', 'btn', 'Buka post ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
+  const mq = el('button', 'btn primary', 'Buat quotation'); mq.type = 'button'; mq.onclick = () => quoteFromLead(l); acts.append(mq);
+  const sts = el('div', 'sts'); sts.setAttribute('role', 'group'); sts.setAttribute('aria-label', 'Status lead');
+  LSTAT.forEach(([k, label]) => { const b = el('button', '', label); b.type = 'button'; b.dataset.s = k; b.setAttribute('aria-pressed', String(st === k)); b.onclick = () => { if (st !== k) setLeadStatus(l.id, k); }; sts.append(b); });
+  const ta = el('textarea'); ta.rows = 2; ta.placeholder = 'Nota (cth. ukuran 10ft, nak blockboard, follow up Isnin)'; ta.value = l.note || ''; ta.setAttribute('aria-label', 'Nota untuk @' + (l.user || ''));
+  const saved = el('div', 'saved'); ta.oninput = () => queueNote(l.id, ta.value, saved);
+  c.append(top, sum, rw, acts, sts, ta, saved);
+  return c;
+}
+function renderLeads() {
+  const counts = { '': leads.length }; LSTAT.forEach(([k]) => { counts[k] = 0; }); leads.forEach((l) => { counts[l.status || 'new'] = (counts[l.status || 'new'] || 0) + 1; });
+  const box = $('#lstat'); box.textContent = '';
+  [['', 'Semua'], ...LSTAT].forEach(([k, label]) => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(leadFilter === k)); b.append(el('b', '', counts[k] || 0), el('span', '', label));
+    b.onclick = () => { leadFilter = leadFilter === k ? '' : k; renderLeads(); };
+    box.append(b);
+  });
+  const list = $('#llist'), a = document.activeElement;
+  if (a && a.tagName === 'TEXTAREA' && list.contains(a)) return; // jangan ganggu bila sedang menaip nota
+  list.textContent = '';
+  if (!leadsLoaded) { list.append(el('div', 'empty-box', db === null && checked ? 'Data lead tak dapat dibuka di sini. Buka link ini di claude.ai selepas login.' : 'Memuatkan lead…')); return; }
+  const qq = $('#lq').value.trim().toLowerCase(), rf = $('#lrank').value;
+  const shown = leads.filter((l) => (!leadFilter || (l.status || 'new') === leadFilter) && (!rf || l.rank === rf) && (!qq || [l.user, l.location, l.summary, l.reply, l.note].join(' ').toLowerCase().includes(qq))).sort(sortLeads);
+  if (!leads.length) { list.append(el('div', 'empty-box', 'Belum ada lead. Lead baru dari laporan Threads (9am & 9pm) akan muncul di sini.')); return; }
+  if (!shown.length) { list.append(el('div', 'empty-box', 'Tiada lead yang padan dengan tapisan ni.')); return; }
+  shown.forEach((l) => list.append(leadCard(l)));
+}
+['#lq', '#lrank'].forEach((s) => $(s).addEventListener('input', renderLeads));
+
+// ---------- utama ----------
+function setupCard() {
+  const hasPrice = Object.values(CAT).some((c) => !c.hidden && Object.values(c.rates || {}).some((v) => num(v) > 0));
+  const steps = [[!!String(settings.biz || '').trim(), 'Isi maklumat syarikat', 's'], [hasPrice, 'Masukkan senarai harga anda', 'p'], [!!String(settings.bankAcct || '').trim(), 'Isi akaun bank', 's']];
+  const done = steps.filter((x) => x[0]).length;
+  return `<section class="panel"><h2>Mula di sini <small>${done}/3 siap</small></h2><div class="mini">${steps.map(([ok, t, go]) => `<div class="it setup"><span class="t1">${ok ? '✅' : '⬜'} ${t}</span>${ok ? '' : `<button class="btn sm" data-act="go" data-id="${go}">Buka</button>`}</div>`).join('')}</div>
+    <p style="color:var(--muted);font-size:13px;margin:10px 0 0">${done === 3 ? 'Semua siap 👍 Tekan "+ Quotation baru" untuk mula.' : 'Siapkan 3 langkah ni dulu supaya PDF lengkap.'}</p></section>`;
+}
+function renderHome() {
+  const newL = leads.filter((l) => (l.status || 'new') === 'new'), hotNew = newL.filter((l) => l.rank === 'hot');
+  const sent = quotes.filter((r) => (r.status || 'Draft') === 'Dihantar'), drafts = quotes.filter((r) => (r.status || 'Draft') === 'Draft');
+  const ym = today().slice(0, 7), dealM = quotes.filter((r) => r.status === 'Deal' && String(r.date || '').startsWith(ym));
+  const sum = (a) => a.reduce((t, r) => t + (r.total || 0), 0);
+  const stat = (k, v) => `<div class="stat"><small>${k}</small><b>${esc(v)}</b></div>`;
+  const hotList = newL.slice().sort(sortLeads).slice(0, 4);
+  const qList = quotes.filter((r) => ['Draft', 'Dihantar'].includes(r.status || 'Draft')).slice(0, 4);
+  $('#home').innerHTML = `
+    <div class="stats" style="margin:0">${stat('Draft', drafts.length)}${stat('Jumlah quotation', quotes.length)}${stat('Quotation menunggu', sent.length + ' · ' + rm(sum(sent)))}${stat('Deal bulan ni', dealM.length + ' · ' + rm(sum(dealM)))}</div>
+    <div class="quick"><button class="btn primary" data-act="home-new">+ Quotation baru</button><button class="btn" data-act="go" data-id="r">Rekod quotation</button></div>
+    <div class="two-col">
+      ${setupCard()}
+      <section class="panel"><h2>Quotation aktif <small>Draft & Dihantar</small></h2><div class="mini">${qList.length ? qList.map((r) => `<div class="it"><span class="t1">${esc(r.customer?.name || '-')}</span><b style="font:800 18px var(--display)">${rm(r.total)}</b><span class="t2">${esc(r.no)} · ${esc(r.status || 'Draft')} · ${dmy(r.date)}</span></div>`).join('') : `<p style="color:var(--muted);margin:0">${storeReady ? 'Tiada quotation aktif.' : 'Memuatkan…'}</p>`}</div>
+        ${qList.length ? '<div class="quick" style="margin-top:10px"><button class="btn" data-act="go" data-id="r">Semua rekod</button></div>' : ''}</section>
+    </div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'go') showTab(b.dataset.id);
+  else if (b.dataset.act === 'home-new') newOne();
+  else if (b.dataset.act === 'go-new-leads') { leadFilter = 'new'; showTab('l', true); }
+});
+
+// ---------- simpanan dalam phone (pilot v2) ----------
+// Semua data disimpan dalam browser phone ini sahaja (localStorage). Tiada server.
+const STORE = 'qk-pilot-v2';
+const LS = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem(STORE + ':' + k)); } catch { return null; } },
+  set: (k, v) => { localStorage.setItem(STORE + ':' + k, JSON.stringify(v)); },
+  del: (k) => { try { localStorage.removeItem(STORE + ':' + k); } catch {} },
+};
+const lsDoc = (k) => ({
+  get: async () => { const v = LS.get(k); return { exists: v != null, data: () => v }; },
+  set: async (v) => LS.set(k, JSON.parse(JSON.stringify(v))),
+  update: async (o) => LS.set(k, { ...(LS.get(k) || {}), ...JSON.parse(JSON.stringify(o)) }),
+  delete: async () => LS.del(k),
+});
+const qSubs = [], qAll = () => LS.get('quotes') || {};
+const qEmit = () => { const snap = { docs: Object.entries(qAll()).map(([id, v]) => ({ id, data: () => v })) }; qSubs.forEach((f) => f(snap)); };
+const qPut = (all) => { LS.set('quotes', all); setTimeout(qEmit, 0); };
+const lsQuotes = {
+  doc: (id) => {
+    id = id || ('q' + Date.now().toString(36) + rid());
+    return {
+      id,
+      get: async () => { const v = qAll()[id]; return { exists: !!v, data: () => v }; },
+      set: async (v) => { const a = qAll(); a[id] = JSON.parse(JSON.stringify(v)); qPut(a); },
+      update: async (o) => { const a = qAll(); a[id] = { ...(a[id] || {}), ...JSON.parse(JSON.stringify(o)) }; qPut(a); },
+      delete: async () => { const a = qAll(); const r = a[id]; delete a[id]; qPut(a); for (const p of r?.pay || []) if (p?.proof?.id) LS.del('blob:' + p.proof.id); },
+    };
+  },
+  onSnapshot: (f) => { qSubs.push(f); qEmit(); return () => {}; },
+};
+// bukti bayaran (gambar/PDF) disimpan sebagai data URL
+const blobSrc = (id) => LS.get('blob:' + id) || '';
+const toBlob = (url) => { const [h, b] = url.split(','), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: (h.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream' }); };
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-proof]'); if (!a) return; e.preventDefault();
+  const url = blobSrc(a.dataset.proof); if (!url) { toast('Fail bukti tak dijumpai dalam phone ini'); return; }
+  const w = window.open(URL.createObjectURL(toBlob(url)), '_blank'); if (!w) toast('Benarkan pop-up untuk buka bukti');
+});
+assets = {
+  upload: async (blob, o) => {
+    if (blob.size > 1.5e6) { toast('Fail terlalu besar (maks 1.5MB). Guna gambar/screenshot.'); throw new Error('too_big'); }
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+    const id = 'p' + Date.now().toString(36) + rid();
+    LS.set('blob:' + id, url);
+    return { id, contentType: o?.type || blob.type };
+  },
+  delete: async (id) => LS.del('blob:' + id),
+};
+// PDF: muat turun biasa (iPhone buka pratonton PDF; tekan Share dari situ)
+dl = {
+  save: async ({ filename, data }) => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  },
+};
+settingsDoc = lsDoc('settings'); quotesCol = lsQuotes; signDoc = lsDoc('sign'); logoDoc = lsDoc('logo');
+{
+  const d = LS.get('settings');
+  if (d && typeof d === 'object') {
+    for (const k of Object.keys(DEFAULT_SETTINGS)) if (typeof d[k] === 'string') settings[k] = d[k];
+    if (d.prices && typeof d.prices === 'object') applyPrices(d.prices);
+  }
+  const lg = LS.get('logo'); if (typeof lg?.g === 'string' && typeof lg?.w === 'string') logo = { g: lg.g, w: lg.w };
+  const sg = LS.get('sign'); if (typeof sg?.img === 'string' && sg.w > 0 && sg.h > 0) sign = sg;
+}
+storeReady = true;
+let checked = true;
+quotesCol.onSnapshot((snap) => {
+  quotes = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (tab === 'r') renderRecords();
+  if (tab === 'h') renderHome();
+});
+
+// ---------- kod aktivasi (pilot v2) ----------
+// Kod: NAMA-YYMMDD-TANDATANGAN. YYMMDD = hari terakhir boleh guna (15 Dis 2026).
+// Tempoh: 7 hari mula dari hari kod diaktifkan (hari aktif = hari 1), tapi tak lebih dari tarikh dalam kod.
+const LIC_SECRET = 'tk-pilot-v2-5c19e7a3b04f';
+const TRIAL_DAYS = 7;
+function sha256(ascii) {
+  const rr = (v, a) => (v >>> a) | (v << (32 - a));
+  const maxWord = 2 ** 32; let result = ''; const words = []; const bitLen = ascii.length * 8;
+  let hash = [], k = [], pc = 0; const comp = {};
+  for (let c = 2; pc < 64; c++) { if (!comp[c]) { for (let i = 0; i < 313; i += c) comp[i] = c; hash[pc] = (c ** .5 * maxWord) | 0; k[pc++] = (c ** (1 / 3) * maxWord) | 0; } }
+  ascii += '\x80'; while (ascii.length % 64 - 56) ascii += '\x00';
+  for (let i = 0; i < ascii.length; i++) { const j = ascii.charCodeAt(i); if (j >> 8) return ''; words[i >> 2] |= j << ((3 - i) % 4) * 8; }
+  words[words.length] = (bitLen / maxWord) | 0; words[words.length] = bitLen;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16), old = hash; hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash); hash[4] = (hash[4] + t1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) for (let j = 3; j + 1; j--) { const b = (hash[i] >> (j * 8)) & 255; result += (b < 16 ? '0' : '') + b.toString(16); }
+  return result;
+}
+function parseCode(raw) {
+  const code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  const parts = code.split('-'); if (parts.length < 3) return null;
+  const sig = parts.pop(), exp = parts.pop(), name = parts.join('-');
+  if (!/^[A-Z0-9-]{2,24}$/.test(name) || !/^\d{6}$/.test(exp) || !/^[0-9A-F]{8}$/.test(sig)) return null;
+  if (sha256(LIC_SECRET + '|' + name + '|' + exp).slice(0, 8).toUpperCase() !== sig) return null;
+  const end = new Date(2000 + +exp.slice(0, 2), +exp.slice(2, 4) - 1, +exp.slice(4, 6), 23, 59, 59);
+  return isNaN(end) ? null : { code, name, end };
+}
+const isoD = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function licState() {
+  const L = LS.get('license'), p = parseCode(L?.code); if (!p || !L.activatedAt) return { ok: false };
+  const s = new Date(L.activatedAt), trialEnd = new Date(s.getFullYear(), s.getMonth(), s.getDate() + TRIAL_DAYS - 1, 23, 59, 59);
+  const end = trialEnd < p.end ? trialEnd : p.end;
+  return { ok: true, name: p.name, end, expired: Date.now() > end };
+}
+function renderGate() {
+  const L = licState(), g = $('#gate');
+  if (L.ok && !L.expired) {
+    g.hidden = true; g.innerHTML = '';
+    const left = Math.round((new Date(L.end.getFullYear(), L.end.getMonth(), L.end.getDate()) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5) + 1;
+    $('#whoami').textContent = `Pilot v2 · ${left} hari lagi (hingga ${dmy(isoD(L.end))})`;
+    return;
+  }
+  if (!g.hidden && g.dataset.mode === (L.ok ? 'end' : 'code')) return;
+  g.hidden = false; g.dataset.mode = L.ok ? 'end' : 'code';
+  g.innerHTML = L.ok
+    ? `<div class="card"><h2>Tempoh cuba tamat</h2><p>Tempoh percubaan anda tamat pada <b>${dmy(isoD(L.end))}</b>.</p><p>Data anda masih selamat dalam phone ini. Terima kasih sudi mencuba 🙏 Hubungi orang yang beri kod ini untuk sambung guna.</p></div>`
+    : `<div class="card"><h2>Quotation Kabinet</h2><p style="color:var(--muted)">Pilot v2 · percubaan percuma ${TRIAL_DAYS} hari</p>
+      <label class="f">Kod aktivasi<input id="g-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="cth. V2USER1-261215-XXXXXXXX"></label>
+      <label class="ck"><input type="checkbox" id="g-ok"><span>Saya setuju mencuba app ini selama ${TRIAL_DAYS} hari dan memberi feedback. Data disimpan dalam phone saya sahaja.</span></label>
+      <button class="btn primary" id="g-go" type="button">Aktifkan</button>
+      <p style="color:var(--muted);font-size:13px">iPhone: tekan Share → <b>Add to Home Screen</b> dulu, kemudian buka dari ikon itu sebelum aktifkan.</p></div>`;
+}
+document.addEventListener('click', (e) => {
+  if (e.target.id !== 'g-go') return;
+  const p = parseCode($('#g-code').value);
+  if (!p) { toast('Kod tak sah. Semak semula huruf dan nombor.'); return; }
+  if (Date.now() > p.end) { toast('Kod ini dah tamat tempoh.'); return; }
+  if (!$('#g-ok').checked) { toast('Tick kotak setuju dulu.'); return; }
+  const old = LS.get('license'), same = old?.activatedAt && parseCode(old.code)?.name === p.name;
+  try { LS.set('license', { code: p.code, activatedAt: same ? old.activatedAt : Date.now(), agreedAt: Date.now() }); } catch { toast('Tak dapat simpan. Semak storan phone.'); return; }
+  renderGate(); showTab('h'); toast('App diaktifkan 🎉 Mula dengan 3 langkah di Utama.');
+});
+setInterval(renderGate, 60000);
+
+// ---------- mula ----------
+renderEditor(); refresh(); hdLogo();
+try { const t = localStorage.getItem('qk2-tab'); showTab(TABS.includes(t) ? t : 'h'); } catch { showTab('h'); }
+renderGate();
+
+</script>
+
+</body>
+</html>
