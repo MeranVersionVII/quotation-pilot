@@ -112,6 +112,17 @@ input.need { border-color: var(--warn); background: color-mix(in srgb, var(--war
 .x:hover { color: var(--danger); border-color: var(--danger); }
 .extra { display: grid; grid-template-columns: minmax(0, 1fr) 96px 42px; gap: 8px; align-items: end; }
 .extra .xto { grid-column: 1 / -1; }
+.areab { display: grid; gap: 12px; padding: 12px; border: 2px solid var(--teal); border-radius: 16px; background: var(--surface); min-width: 0; }
+.areab.asing { border-color: var(--line); }
+.areab .ah { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; color: var(--teal); font-size: 16px; min-width: 0; }
+.areab .ah span { min-width: 0; overflow-wrap: anywhere; } .areab .ah small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.areab .ah b { font: 700 16px var(--display); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ahs { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: -4px; }
+.xs { display: grid; gap: 10px; }
+.aadd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acbox { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--oak); border-radius: 14px; background: color-mix(in srgb, var(--oak) 8%, var(--surface)); }
+.acbox .ahs { margin-bottom: 0; color: var(--wood); }
+.btn.add.big { background: var(--teal); border-style: solid; color: var(--surface); padding: 13px 14px; font-size: 15px; }
 .prows { display: grid; gap: 0; margin-top: 4px; }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: end; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .prow > span { font-size: 14px; align-self: center; min-width: 0; }
@@ -180,7 +191,7 @@ input.need { border-color: var(--warn); background: color-mix(in srgb, var(--war
 .paper th:last-child, .paper td:last-child { text-align: right; white-space: nowrap; }
 .paper td { border-bottom: 1px solid #E5DDD0; padding: 7px 8px; vertical-align: top; font-variant-numeric: tabular-nums; }
 .paper td .t { font-weight: 700; } .paper td .s { color: #5E625C; font-size: 10.5px; }
-.paper tr.ar td { background: #F7F4EE; font-weight: 700; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #111827; border-bottom: 1px solid #4B5563; }
+.paper tr.ar td { text-align: left; background: #F7F4EE; font-weight: 700; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #111827; border-bottom: 1px solid #4B5563; }
 .paper tr.as td { font-weight: 700; border-bottom: 1px solid #4B5563; }
 .paper .tot { margin-left: auto; width: 62%; display: grid; gap: 3px; font-variant-numeric: tabular-nums; }
 .paper .tot div { display: flex; justify-content: space-between; }
@@ -234,12 +245,12 @@ nav.tabs .ls { display: none; }
 /* Phone: menu pindah ke bawah skrin dengan icon (konsep A) */
 @media (max-width: 760px) {
   :root { --navh: 62px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; border-radius: 0; background: var(--g); padding: 6px max(4px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; overflow: visible; }
-  nav.tabs button, nav.tabs button.two { flex-direction: column; gap: 3px; padding: 5px 2px; font-size: 10.5px; font-weight: 600; color: #9FB5A7; border-radius: 10px; line-height: 1.1; position: relative; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; border-radius: 0; background: var(--g); padding: 6px max(4px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; overflow: visible; }
+  nav.tabs button, nav.tabs button.two { flex-direction: column; gap: 3px; padding: 5px 1px; font-size: 9.5px; font-weight: 600; color: #9FB5A7; border-radius: 10px; line-height: 1.1; position: relative; }
   nav.tabs button[aria-selected="true"] { background: rgba(255,255,255,.08); color: var(--oak); box-shadow: none; }
   nav.tabs .ti { width: 21px; height: 21px; }
   nav.tabs .lb { display: none; } nav.tabs .ls { display: inline; }
-  nav.tabs #tab-h .lb, nav.tabs #tab-l .lb, nav.tabs #tab-r .lb { display: inline; }
+  nav.tabs #tab-h .lb, nav.tabs #tab-l .lb, nav.tabs #tab-r .lb, nav.tabs #tab-k .lb, nav.tabs #tab-g .lb { display: inline; }
   nav.tabs .n { position: absolute; top: 1px; right: 50%; margin: 0 -22px 0 0; min-width: 16px; line-height: 16px; font-size: 10px; padding: 0 4px; }
   .bar { bottom: calc(var(--navh) + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px; }
   .wrap { padding-bottom: 190px; }
@@ -249,6 +260,45 @@ nav.tabs .ls { display: none; }
   .bar .btn { padding: 10px 12px; }
   .bar .dirty { display: none; }
 }
+/* Hadir & Gaji (4 Dis 2026, dari app Kerja) */
+.kmut { color: var(--muted); font-size: 13px; margin: 0; }
+.kacts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.btn.kgo { background: var(--oak); border-color: var(--oak); color: #123D24; font-weight: 800; }
+.kgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kgrid .kfull { grid-column: 1 / -1; }
+.dnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+.dnav b { font: 800 20px var(--display); text-align: center; flex: 1; } .dnav b small { display: block; font: 500 12px var(--body); color: var(--muted); }
+.dnav .x { width: 40px; height: 40px; }
+.hrow { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
+.hrow.off { opacity: .6; }
+.hrow .hn { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.hrow .hn small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.hctl { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.tg { display: inline-flex; background: var(--sunk); border-radius: 10px; padding: 3px; }
+.tg button { border: 0; background: none; font: 600 13px var(--body); color: var(--muted); padding: 7px 8px; border-radius: 8px; }
+.tg button.on { background: var(--g); color: var(--cream); }
+.tg button.on.no { background: var(--danger); color: #fff; }
+.ot { display: flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 12px; color: var(--muted); }
+.ot button { width: 28px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font: 700 16px var(--body); color: var(--ink); }
+.ot b { min-width: 24px; text-align: center; font: 700 14px var(--body); color: var(--ink); }
+.hsum { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; }
+.gtot { background: var(--g); color: var(--cream); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; border-bottom: 3px solid var(--oak); }
+.gtot small { color: #BFD0C4; font-size: 12px; } .gtot b { font: 800 30px var(--display); }
+.gtot span { font-size: 12.5px; color: #D7E3DA; }
+.gcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.gcard .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gcard .gh b { font-size: 15px; }
+.gl { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.gl span:nth-child(even) { text-align: right; font-weight: 600; }
+.gl .neg { color: var(--danger); }
+.gl .bk { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 3px; font-weight: 800; font-size: 15px; }
+.pill { font: 700 11.5px var(--body); padding: 3px 9px; border-radius: 99px; }
+.pill.blm { background: var(--wood-soft); color: var(--warn); } .pill.dah { background: var(--teal-soft); color: var(--ok); }
+.carry { font-size: 12px; color: var(--warn); background: var(--wood-soft); border-radius: 8px; padding: 6px 8px; }
+.adv { display: grid; gap: 6px; }
+.adv .ar { display: grid; grid-template-columns: 64px minmax(0,1fr) auto; gap: 8px; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.prw { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.prw b { font-size: 14.5px; } .prw small { color: var(--muted); grid-column: 1; }
 nav.tabs .n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: var(--wood); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 @media (min-width: 1100px) {
   .shell { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -295,6 +345,7 @@ nav.tabs .n { display: inline-block; min-width: 18px; padding: 0 5px; margin-lef
 .lcard textarea { font: 500 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%; resize: vertical; min-height: 44px; }
 .lcard .saved { font-size: 12px; color: var(--muted); min-height: 1em; }
 .empty-box { text-align: center; color: var(--muted); padding: 28px 12px; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+.lsel{display:grid;gap:5px}.lhd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted)}.lgrp{border:1px solid var(--line,#e3ddd2);border-radius:12px;padding:4px 12px 8px;margin-bottom:10px}.lgh{font-weight:700;padding:8px 0 4px}
 .nologo { width: 64px; height: 64px; border-radius: 14px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 12px; font-weight: 700; flex: none; }
 .mini .it.setup { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .gate { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; padding: 16px; overflow: auto; }
@@ -317,12 +368,16 @@ nav.tabs .n { display: inline-block; min-width: 18px; padding: 0 5px; margin-lef
     <button role="tab" id="tab-h" aria-selected="false" data-tab="h"><svg class="ti" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span class="lb">Utama</span></button>
     <button role="tab" id="tab-q" aria-selected="true" data-tab="q"><svg class="ti" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="lb">Quotation</span><span class="ls">Quote</span></button>
     <button role="tab" id="tab-r" aria-selected="false" data-tab="r"><svg class="ti" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg><span class="lb">Rekod</span></button>
+    <button role="tab" id="tab-k" aria-selected="false" data-tab="k"><svg class="ti" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 5-5"/></svg><span class="lb">Hadir</span></button>
+    <button role="tab" id="tab-g" aria-selected="false" data-tab="g"><svg class="ti" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg><span class="lb">Gaji</span></button>
     <button role="tab" id="tab-p" aria-selected="false" data-tab="p" class="two"><svg class="ti" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="lb">Senarai <br>Harga</span><span class="ls">Harga</span></button>
     <button role="tab" id="tab-s" aria-selected="false" data-tab="s" class="two"><svg class="ti" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg><span class="lb">Tetapan <br>Syarikat</span><span class="ls">Syarikat</span></button>
   </nav>
   <div class="content">
 
   <main id="view-h" hidden><div class="stack" id="home"></div></main>
+  <main id="view-k" hidden><div class="stack" id="hadir"></div></main>
+  <main id="view-g" hidden><div class="stack" id="gaji"></div></main>
 
   <main id="view-l" hidden>
     <div class="lstat" id="lstat" role="group" aria-label="Tapis ikut status"></div>
@@ -390,28 +445,44 @@ const DOOR_EN = { melamine: 'Door melamine', blockboard: 'Door blockboard lamina
 const TOP_EN = { quartz: 'quartz stone', marble: 'compressed marble', solid: 'solid surface', sintered: 'sintered stone' };
 const BODY = { melamine: 'Melamine', blockboard: 'Blockboard' };
 const DOOR = { melamine: 'Melamine', blockboard: 'Blockboard laminate', shaker: 'Blockboard shaker' };
+// Round 2 (4 Dis 2026): bahan body/pintu sendiri ("Lain-lain (taip)" dalam borang spesifikasi). id b_xxx / d_xxx, untuk semua kabinet.
+const matCustom = { body: {}, door: {} };
+function addMat(kind, id, label) {
+  const l = String(label || '').trim().slice(0, 40); if (!l || !/^[bd]_\w+$/.test(id)) return;
+  matCustom[kind][id] = l;
+  if (kind === 'body') { BODY[id] = l; BODY_EN[id] = 'Body ' + l; } else { DOOR[id] = l; DOOR_EN[id] = 'Door ' + l; }
+}
+function applyMats(m) {
+  for (const kind of ['body', 'door']) for (const [id, l] of Object.entries(m?.[kind] || {})) addMat(kind, id, l);
+}
+// Cari bahan ikut nama (elak dua bahan sama nama); tiada = cipta baru.
+function matFor(kind, name) {
+  const o = kind === 'body' ? BODY : DOOR, n = name.trim().toLowerCase();
+  const hit = Object.entries(o).find(([, l]) => l.toLowerCase() === n); if (hit) return hit[0];
+  const id = (kind === 'body' ? 'b_' : 'd_') + rid(); addMat(kind, id, name); return id;
+}
 // Kabinet atas: tinggi standard maks 4 kaki (1200mm). Lebih dari itu, tambah sekaki ikut jenis pintu.
 const WALL_MAX_H = 4, TALL_ADD = { melamine: 0, blockboard: 0, shaker: 0 };
 const TOPMAT = { quartz: 'Quartz stone', marble: 'Compressed marble', solid: 'Solid surface', sintered: 'Sintered stone' };
 // ---------- senarai harga boleh ubah dalam Tetapan (30 Nov 2026) ----------
 // Base dan wall dulu berkongsi objek KITCHEN: asingkan supaya boleh diubah berasingan.
 CAT.dapur_atas.rates = { ...KITCHEN };
-const PRICE_DEF = JSON.parse(JSON.stringify({ cat: Object.fromEntries(Object.entries(CAT).map(([k, c]) => [k, { rates: c.rates, std: c.std || null }])), tall: TALL_ADD }));
+const PRICE_DEF = JSON.parse(JSON.stringify({ cat: Object.fromEntries(Object.entries(CAT).map(([k, c]) => [k, { rates: c.rates, std: c.std || null, label: c.label, en: c.en, intro: c.intro || '' }])), tall: TALL_ADD }));
 const priceKeyLabel = (type, key) => CAT[type].top ? TOPMAT[key] || key : (([b, d]) => `Body ${BODY[b] || b} · Pintu ${DOOR[d] || d}`)(key.split('/'));
 // Simpan hanya harga yang berbeza dari asal.
 // Item sendiri (Tetapan → "+ Tambah item baru"): satu harga, kira per kaki atau per sqft. id 'c_xxxx'.
 // Item yang dibuang jadi hidden (quote lama yang guna item itu masih boleh dibuka).
 // Item sendiri sama macam kabinet biasa (harga ikut gabungan body/pintu) + kira per kaki atau per sqft.
-const customList = () => Object.entries(CAT).filter(([, c]) => c.custom && !c.hidden).map(([id, c]) => ({ id, label: c.label, unit: c.sqft ? 'sqft' : 'kaki', rates: { ...c.rates } }));
-function setCustom(id, label, unit, rates, hidden = false) {
-  const l = String(label || '').trim() || 'Item baru', r = {};
+const customList = () => Object.entries(CAT).filter(([, c]) => c.custom && !c.hidden).map(([id, c]) => ({ id, label: c.label, en: c.en, unit: c.sqft ? 'sqft' : 'kaki', rates: { ...c.rates } }));
+function setCustom(id, label, unit, rates, hidden = false, en = '') {
+  const l = String(label || '').trim() || 'Item baru', e = String(en || '').trim() || l, r = {};
   for (const [k, v] of Object.entries(rates || {})) if (/^\w+\/\w+$/.test(k) && num(v) > 0) r[k] = num(v);
-  CAT[id] = { label: l, en: l, intro: l.toLowerCase(), rates: r, custom: true, sqft: unit === 'sqft', hidden };
+  CAT[id] = { label: l, en: e, intro: e.toLowerCase(), rates: r, custom: true, sqft: unit === 'sqft', hidden };
 }
 function registerCustom(list) {
   for (const [, c] of Object.entries(CAT)) if (c.custom) c.hidden = true;
   // V32 simpan satu harga (rate): anggap melamine/melamine
-  for (const x of Array.isArray(list) ? list : []) if (x && /^c_\w+$/.test(x.id)) setCustom(x.id, x.label, x.unit, x.rates || (num(x.rate) > 0 ? { 'melamine/melamine': x.rate } : {}));
+  for (const x of Array.isArray(list) ? list : []) if (x && /^c_\w+$/.test(x.id)) setCustom(x.id, x.label, x.unit, x.rates || (num(x.rate) > 0 ? { 'melamine/melamine': x.rate } : {}), false, x.en);
 }
 // Quote lama dengan item sendiri yang dah dibuang: bina semula dari salinan nama/unit dalam item.
 function ensureCustom(it) { if (!CAT[it.type] && /^c_\w+$/.test(it.type || '') && it.cl) setCustom(it.type, it.cl, it.cu, {}, true); }
@@ -424,14 +495,21 @@ function applyAcc(p) {
   }
 }
 function priceOverrides() {
-  const o = { cat: {}, tall: {}, custom: customList(), acc: {}, accCustom: accCustomList() };
+  const o = { cat: {}, tall: {}, custom: customList(), acc: {}, accCustom: accCustomList(), names: {}, mats: { body: { ...matCustom.body }, door: { ...matCustom.door } } };
+  for (const [k, c] of Object.entries(CAT)) if (!c.custom && (c.label !== PRICE_DEF.cat[k].label || c.en !== PRICE_DEF.cat[k].en)) o.names[k] = { label: c.label, en: c.en };
   for (const [k, v] of Object.entries(ACC_PRICE_DEF)) if (ACCS[k].price !== v) o.acc[k] = ACCS[k].price;
   for (const [k, c] of Object.entries(CAT)) if (!c.custom) for (const f of ['rates', 'std']) for (const [key, v] of Object.entries(c[f] || {})) if (v !== PRICE_DEF.cat[k][f]?.[key]) ((o.cat[k] ||= {})[f] ||= {})[key] = v;
   for (const [key, v] of Object.entries(TALL_ADD)) if (v !== PRICE_DEF.tall[key]) o.tall[key] = v;
   return o;
 }
 function applyPrices(p) {
+  if (p?.mats) applyMats(p.mats);
   if (Array.isArray(p?.custom)) registerCustom(p.custom);
+  for (const [k, c] of Object.entries(CAT)) if (!c.custom) {
+    const d = PRICE_DEF.cat[k], n = p?.names?.[k], l = String(n?.label || '').trim().slice(0, 60), e = String(n?.en || '').trim().slice(0, 80);
+    c.label = l || d.label; c.en = e || d.en;
+    if (c.en === d.en) { if (d.intro) c.intro = d.intro; else delete c.intro; } else c.intro = c.en.toLowerCase();
+  }
   applyAcc(p);
   // Gabungan tambahan (cth. tall unit melamine/blockboard): buang yang lama, kemudian tambah dari simpanan.
   for (const [k, c] of Object.entries(CAT)) if (!c.custom) for (const f of ['rates', 'std']) {
@@ -452,6 +530,7 @@ const accOf = (q) => Array.isArray(q.acc) ? q.acc : Object.keys(ACC);
 const ACCS = {
   soft:   { label: 'Soft-close hinges', scope: 'all', price: '' },
   handle: { label: 'Door handle', scope: 'all', price: '' },
+  drawer: { label: 'Drawer', scope: 'all', price: '' }, // user 1 Dis 2026
   dish:   { label: 'Dish rack', scope: 'kitchen', price: '' },
   bottle: { label: 'Bottle rack', scope: 'kitchen', price: '' },
   sink:   { label: 'Free upgrade under-sink', scope: 'base', price: '' },
@@ -542,7 +621,10 @@ const defRate = (it) => { const b = baseRate(it); return b === undefined ? '' : 
 // Item baru kosong: pilih area → kabinet → jenis body → jenis pintu (tiada default).
 function newItem(type = '', area = '', areaX = '') { const it = { uid: rid(), type, mat: '', body: '', dt: '', kaki: '', tinggi: '', rate: '', door: '', panel: '', lshape: false, imat: '', irate: '', fh: !!CAT[type]?.full, area, areaX }; it.rate = defRate(it); return it; }
 // Area dalam rumah. PDF disusun ikut area (tajuk + subtotal). '' = tiada area (masuk "Others"); 'x' = Lain-lain, nama ditaip dalam areaX.
-const AREAS = ['Kitchen', 'Dry Kitchen', 'Wet Kitchen', 'Living Hall', 'Foyer', 'Master Bedroom', 'Bedroom 1', 'Bedroom 2', 'Bedroom 3'];
+const DEF_AREAS = ['Kitchen', 'Dry Kitchen', 'Wet Kitchen', 'Living Hall', 'Foyer', 'Master Bedroom', 'Bedroom 1', 'Bedroom 2', 'Bedroom 3'];
+// Round 2 (4 Dis 2026): satu senarai Area boleh edit/tambah/buang dalam Tetapan Harga. Susunan = susunan dalam dropdown & PDF.
+let AREAS = [...DEF_AREAS];
+const cleanAreas = (l) => { const s = new Set(), o = []; for (const a of l) { const n = typeof a === 'string' ? a.trim().slice(0, 40) : ''; if (n && !s.has(n.toLowerCase())) { s.add(n.toLowerCase()); o.push(n); } } return o.slice(0, 80); };
 const areaName = (it) => it.area === 'x' ? (it.areaX || '').trim() : (it.area || '');
 // Full height: boleh tick untuk semua kabinet kecuali base unit, island dan top. Rekod lama ikut default jenis (tall/wardrobe = full height).
 const canFH = (type) => !!CAT[type] && !CAT[type].top && !CAT[type].island && !CAT[type].custom && type !== 'dapur_bawah';
@@ -689,7 +771,10 @@ const hdLogo = () => { const i = document.getElementById('hd-logo'); if (i) { i.
 // ada bekas sendiri (axw-, ib-, irw-) dan hanya bekas itu dikemas kini.
 const selHtml = (it, f, label, opts, cur, ph) => `<label class="f">${label}<select id="${f}-${it.uid}" data-i="${it.uid}" data-f="${f}">${ph ? `<option value="" disabled${cur ? '' : ' selected'}>${esc(ph)}</option>` : ''}${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
 // Kotak Aksesori (macam Custom Add-on): setiap kumpulan = "Masuk ke" kabinet + butang aksesori + aksesori lain yang ditaip.
-const agToOpts = (g) => { const ts = accTargets(), has = ts.some((t) => t.v === g.to); return `<option value=""${g.to && has ? '' : ' selected'}>— Pilih kabinet —</option>` + ts.map((t) => `<option value="${esc(t.v)}"${t.v === g.to ? ' selected' : ''}>${esc(t.label)}</option>`).join(''); };
+// a = kawasan (blok kawasan: senarai kabinet kawasan itu sahaja); undefined = semua kabinet (blok "Lain-lain").
+const agTs = (a) => a === undefined ? accTargets() : areaTargets(a);
+const agLab = (t, a) => a === undefined ? t.label : t.kit ? 'Kitchen Cabinet' : `${dispNo(t.it)}. ${CAT[t.it.type].label}`;
+const agToOpts = (g, a) => { const ts = agTs(a), has = ts.some((t) => t.v === g.to); return `<option value=""${g.to && has ? '' : ' selected'}>— Pilih kabinet —</option>` + ts.map((t) => `<option value="${esc(t.v)}"${t.v === g.to ? ' selected' : ''}>${esc(agLab(t, a))}</option>`).join(''); };
 function agBodyHtml(g) {
   const sel = new Set(gSel(g)), l = [...new Set([...gList(g), ...sel])];
   const pr = (k) => { const p = num(sel.has(k) ? g.accP?.[k] : ACCS[k].price); return p ? ` <small>+RM${p}</small>` : ''; };
@@ -697,20 +782,20 @@ function agBodyHtml(g) {
     ${(g.accX || []).map((x, j) => `<div class="accx"><input id="agn-${g.uid}-${j}" data-g="${g.uid}" data-gx="${j}" data-k="n" placeholder="Nama aksesori (cth. LED sensor)" value="${esc(x.n)}"><input data-g="${g.uid}" data-gx="${j}" data-k="p" type="number" inputmode="decimal" min="0" step="1" placeholder="RM (kosong = free)" value="${esc(x.p)}"><button class="x" data-act="del-agx" data-id="${g.uid}" data-j="${j}" aria-label="Buang aksesori">×</button></div>`).join('')}
     <button type="button" class="btn add" data-act="add-agx" data-id="${g.uid}">+ Aksesori lain</button>`;
 }
-function accGroupsHtml() {
-  return (q.accG || []).map((g) => `<div class="accg" data-ag="${g.uid}">
-      <div class="item-head"><label class="f" style="flex:1">Masuk ke<select id="ag-${g.uid}" data-g="${g.uid}" data-k="to">${agToOpts(g)}</select></label>
+function accGroupHtml(g, a) {
+  return `<div class="accg" data-ag="${g.uid}">
+      <div class="item-head"><label class="f" style="flex:1">Masuk ke<select id="ag-${g.uid}" data-g="${g.uid}" data-k="to"${a === undefined ? '' : ` data-area="${esc(a)}"`}>${agToOpts(g, a)}</select></label>
       <button class="x" data-act="del-ag" data-id="${g.uid}" aria-label="Buang kumpulan aksesori">×</button></div>
-      <div id="agb-${g.uid}" class="accw">${agBodyHtml(g)}</div></div>`).join('')
-    + `<button class="btn add" data-act="add-ag">+ Tambah aksesori</button>`;
+      <div id="agb-${g.uid}" class="accw">${agBodyHtml(g)}</div></div>`;
 }
 // Bina semula pilihan "Masuk ke" hanya bila senarai kabinet berubah (elak senarai iPhone terbuka balik).
 function refreshAgTo() {
   for (const g of q.accG || []) {
     const s = document.getElementById('ag-' + g.uid); if (!s) continue;
-    const want = ['', ...accTargets().map((t) => t.v)].join('|'), have = [...s.options].map((o) => o.value).join('|');
-    if (want !== have) s.innerHTML = agToOpts(g);
-    else [...s.options].forEach((o) => { const t = accTargets().find((x) => x.v === o.value); if (t) o.textContent = t.label; });
+    const a = s.dataset.area, ts = agTs(a);
+    const want = ['', ...ts.map((t) => t.v)].join('|'), have = [...s.options].map((o) => o.value).join('|');
+    if (want !== have) s.innerHTML = agToOpts(g, a);
+    else [...s.options].forEach((o) => { const t = ts.find((x) => x.v === o.value); if (t) o.textContent = agLab(t, a); });
   }
 }
 const chipHtml = (it, f, label, opts, cur) => `<div class="f"><span class="fl">${label}</span><div class="chips" role="group" aria-label="${esc(label)}">${Object.entries(opts).map(([k, v]) => `<button type="button" class="cp${k === cur ? ' on' : ''}" aria-pressed="${k === cur}" data-pick="${f}" data-i="${it.uid}" data-v="${k}">${esc(v)}</button>`).join('')}</div></div>`;
@@ -726,23 +811,130 @@ const miniSpec = (it) => {
   return [areaName(it), mat, size, isFH(it) && 'Full height', it.lshape && 'L'].filter(Boolean).join(' · ');
 };
 function replaceCard(uid) { const i = q.items.findIndex((x) => x.uid === uid), el = document.querySelector(`[data-card="${uid}"]`); if (i >= 0 && el) el.outerHTML = itemHtml(q.items[i], i); }
-function itemHtml(it, i) {
-  if (isDone(it) && openCard !== it.uid) return `<div class="item mini" data-card="${it.uid}"><button class="mc" data-act="card-open" data-id="${it.uid}" aria-label="Buka item ${i + 1}">
-    <span class="num">${i + 1}</span><span class="t"><b>${esc(itemTitle(it))}</b><small>${esc(miniSpec(it))}</small></span><b class="p">${rm(lineTotal(it))}</b>
+// ---------- Borang ikut area (V56, 2 Dis 2026) ----------
+// User: kad kabinet asal kekal (dropdown Area → Kabinet). Setiap area satu blok: kabinet → "+ Tambah kabinet" →
+// satu kotak "Aksesori & Custom Add-on". Paling bawah "+ Tambah area". Data & PDF tak berubah.
+const AREA_RANK = (a) => { const i = AREAS.indexOf(a); return a === '' ? 999 : i < 0 ? 500 : i; };
+const orderedItems = () => q.items.map((it, i) => [it, i]).sort((x, y) => AREA_RANK(areaName(x[0])) - AREA_RANK(areaName(y[0])) || x[1] - y[1]).map(([it]) => it);
+const dispNo = (it) => orderedItems().indexOf(it) + 1;
+const areaTargets = (a) => accTargets().filter((t) => t.kit ? t.v === 'K:' + a : areaName(t.it) === a);
+const gArea = (g) => { const t = tgtOf(g.to); return t ? (t.kit ? g.to.slice(2) : areaName(t.it)) : null; };
+const xIn = (x) => { const a = xArea(x); return a && q.items.some((it) => areaName(it) === a) ? a : null; };
+const areaSub = (a) => r2(q.items.filter((it) => areaName(it) === a).reduce((s, it) => s + lineTotal(it), 0)
+  + (q.accG || []).filter((g) => gArea(g) === a).reduce((s, g) => s + gPrice(g), 0) + q.extras.filter((x) => xIn(x) === a).reduce((s, x) => s + num(x.amount), 0));
+// ---------- Auto simpan "Lain-lain" (user, 2 Dis 2026) ----------
+// Area ditaip sendiri (cth. Yard Area) disimpan dalam settings.areasX → keluar dalam dropdown Area lain kali.
+// Kabinet "Lain-lain (taip)" jadi item sendiri dalam Tetapan Harga; harga pertama yang ditaip untuk gabungan body/pintu disimpan juga.
+let newCabFor = null;
+const settingsPayload = () => ({ ...settings, prices: priceOverrides(), areas: AREAS });
+async function persistSettings() { if (!storeReady || !settingsDoc) return false; try { await settingsDoc.set(settingsPayload()); return true; } catch { toast('Tak dapat simpan ke Tetapan. Cuba lagi.'); return false; } }
+const areaOpts = (it) => { const o = { '': '— Pilih area —', ...Object.fromEntries(AREAS.map((a) => [a, a])) }; if (it.area && it.area !== 'x' && !(it.area in o)) o[it.area] = it.area; o.x = 'Lain-lain (taip)'; return o; };
+async function rememberArea(name) {
+  const n = String(name || '').trim().slice(0, 40); if (!n) return;
+  if (AREAS.some((a) => a.toLowerCase() === n.toLowerCase())) return;
+  AREAS.push(n); if (await persistSettings()) toast(`Area "${n}" disimpan. Lain kali ada dalam senarai Area.`);
+}
+function newCabHtml(it) {
+  return `<div class="padd" style="margin:0"><label class="f">Nama kabinet / item baru<input id="nc-n-${it.uid}" placeholder="cth. Wall Panel" autocomplete="off"></label>
+    <div class="f"><span class="fl">Kira ikut</span><div class="chips"><button type="button" class="cp on" data-ncu="kaki">Per kaki</button><button type="button" class="cp" data-ncu="sqft">Per sqft</button></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn primary" data-act="nc-add" data-id="${it.uid}">Tambah</button></div>
+    <p class="pnote" style="margin:0">Item ni akan disimpan dalam Tetapan Harga.</p></div>`;
+}
+async function addNewCab(id) {
+  const it = q.items.find((x) => x.uid === id), inp = document.getElementById('nc-n-' + id); if (!it || !inp) return;
+  const name = inp.value.trim().slice(0, 60); if (!name) { toast('Taip nama kabinet dulu'); inp.focus(); return; }
+  const unit = inp.closest('.padd').querySelector('[data-ncu].on')?.dataset.ncu || 'kaki';
+  let type = Object.keys(CAT).find((k) => !CAT[k].hidden && CAT[k].label.toLowerCase() === name.toLowerCase());
+  const isNew = !type;
+  if (isNew) { type = 'c_' + rid(); setCustom(type, name, unit, {}); catChanged = true; }
+  newCabFor = null; openCard = it.uid;
+  Object.assign(it, { type, body: '', dt: '', mat: '', rate: '', tinggi: '', imat: '', irate: '', fh: false, lshape: false });
+  if (CAT[type].custom) { it.cl = CAT[type].label; it.cu = CAT[type].sqft ? 'sqft' : 'kaki'; }
+  replaceCard(it.uid); setDirty();
+  if (isNew && await persistSettings()) toast(`"${name}" disimpan dalam Tetapan Harga. Pilih body/pintu, taip harga.`);
+  else if (!isNew) toast(`"${CAT[type].label}" dah ada, terus dipilih.`);
+}
+// Harga pertama untuk item sendiri (gabungan body/pintu yang belum ada harga) disimpan ke Tetapan Harga.
+async function rememberRate(it) {
+  const c = CAT[it.type]; if (!c?.custom || !it.body || !it.dt || !(num(it.rate) > 0)) return;
+  const key = it.body + '/' + it.dt; if (key in c.rates) return;
+  c.rates[key] = num(it.rate); catChanged = true;
+  if (await persistSettings()) toast(`Harga ${c.label} RM${num(it.rate)} disimpan dalam Tetapan Harga.`);
+}
+// Kawasan sebuah blok berubah (dropdown Area kad satu-satunya dalam blok): bawa aksesori dapur & custom add-on kawasan lama sekali.
+function carryArea(old, a) {
+  if (!old || old === a || q.items.some((x) => areaName(x) === old)) return;
+  q.extras.forEach((x) => { if (x.to === old) x.to = a; });
+  (q.accG || []).forEach((g) => { if (g.to === 'K:' + old) g.to = 'K:' + a; });
+}
+// Lepas tukar dropdown Area, kad tak dipindah serta-merta (elak senarai iPhone terbuka balik); blok disusun semula
+// bila kad dilipat atau butang lain ditekan. Tajuk blok dikemas kini terus jika kad itu satu-satunya dalam blok.
+let regroup = false;
+function areaChanged(it, old) {
+  carryArea(old, areaName(it)); regroup = true;
+  const blk = document.querySelector(`[data-card="${it.uid}"]`)?.closest('.areab'); if (!blk) return;
+  if (blk.querySelectorAll('[data-card]').length === 1) {
+    const a = areaName(it); blk.querySelector('.ah span').textContent = '📍 ' + (a || 'Belum pilih area');
+    const st = blk.querySelector('[data-ast]'); if (st) st.dataset.ast = a;
+    blk.querySelectorAll('select[data-area]').forEach((s) => { s.dataset.area = a; });
+    blk.querySelectorAll('[data-area]:not(select)').forEach((b) => { b.dataset.area = a; });
+    const note = blk.querySelector(':scope > .pnote'), box = blk.querySelector(':scope > .acbox');
+    if (a && note) note.outerHTML = `<button type="button" class="btn add" data-act="add-item" data-area="${esc(a)}">+ Tambah kabinet</button>` + acboxHtml(a);
+    else if (!a && box) { blk.querySelector(':scope > [data-act="add-item"]')?.remove(); box.outerHTML = '<p class="pnote" style="margin:0">Pilih area pada kabinet dulu. Lepas tu boleh tambah aksesori &amp; custom add-on.</p>'; }
+  }
+}
+function areaBlockHtml(a) {
+  const its = orderedItems().filter((it) => areaName(it) === a), gs = (q.accG || []).filter((g) => gArea(g) === a), xs = q.extras.filter((x) => xIn(x) === a);
+  return `<div class="areab">
+    <div class="ah"><span>📍 ${esc(a || 'Belum pilih area')}</span><b data-ast="${esc(a)}">${rm(areaSub(a))}</b></div>
+    ${its.map((it) => itemHtml(it)).join('')}
+    <button type="button" class="btn add" data-act="add-item" data-area="${esc(a)}">+ Tambah kabinet</button>
+    ${acboxHtml(a, gs, xs)}
+  </div>`;
+}
+const acboxHtml = (a, gs = [], xs = []) => `<div class="acbox"><div class="ahs">Aksesori &amp; Custom Add-on</div>
+      ${gs.map((g) => accGroupHtml(g, a)).join('')}
+      ${xs.length ? '<div class="xs">' + xs.map(extraHtml).join('') + '</div>' : ''}
+      <div class="aadd"><button type="button" class="btn add" data-act="add-ag" data-area="${esc(a)}">+ Aksesori</button><button type="button" class="btn add" data-act="add-extra" data-area="${esc(a)}">+ Custom Add-on</button></div>
+    </div>`;
+// Blok tanpa area: tiada kotak aksesori/custom (custom add-on perlukan nama area).
+function areaBlockOrEmpty(a) {
+  if (a) return areaBlockHtml(a);
+  const its = orderedItems().filter((it) => !areaName(it));
+  return `<div class="areab"><div class="ah"><span>📍 Belum pilih area</span><b data-ast="">${rm(areaSub(''))}</b></div>
+    ${its.map((it) => itemHtml(it)).join('')}<p class="pnote" style="margin:0">Pilih area pada kabinet dulu. Lepas tu boleh tambah aksesori &amp; custom add-on.</p></div>`;
+}
+// Aksesori/custom yang tak ada kawasan (rekod lama, atau kabinetnya dah dibuang).
+function asingHtml() {
+  const gs = (q.accG || []).filter((g) => gArea(g) === null), xs = q.extras.filter((x) => !xIn(x));
+  if (!gs.length && !xs.length) return '';
+  return `<div class="areab asing"><div class="ah"><span>Lain-lain <small>tak ikut kawasan</small></span></div>
+    ${gs.map((g) => accGroupHtml(g)).join('')}${xs.length ? '<div class="xs">' + xs.map(extraHtml).join('') + '</div>' : ''}</div>`;
+}
+function areasHtml() {
+  const names = [...new Set(orderedItems().map(areaName))];
+  return names.map(areaBlockOrEmpty).join('') + asingHtml()
+    + `<button type="button" class="btn add big" data-act="add-area">+ Tambah area</button>`;
+}
+function itemHtml(it) {
+  const n = dispNo(it);
+  if (isDone(it) && openCard !== it.uid) return `<div class="item mini" data-card="${it.uid}"><button class="mc" data-act="card-open" data-id="${it.uid}" aria-label="Buka item ${n}">
+    <span class="num">${n}</span><span class="t"><b>${esc(itemTitle(it))}</b><small>${esc(miniSpec(it))}</small></span><b class="p">${rm(lineTotal(it))}</b>
     <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`;
   return `<div class="item${openCard === it.uid ? ' open' : ''}" data-card="${it.uid}">
     <div class="item-head">
-      <span class="num">${i + 1}</span>
-      ${selHtml(it, 'area', 'Area', { '': '— Pilih area —', ...Object.fromEntries(AREAS.map((a) => [a, a])), x: 'Lain-lain (taip)' }, it.area || '')}
-      <button class="x" data-act="card-close" data-id="${it.uid}" aria-label="Lipat item ${i + 1}" title="Lipat"><svg class="chev up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-      <button class="x" data-act="del-item" data-id="${it.uid}" aria-label="Buang item ${i + 1}" ${q.items.length < 2 ? 'disabled' : ''}>×</button>
+      <span class="num">${n}</span>
+      ${selHtml(it, 'area', 'Area', areaOpts(it), it.area || '')}
+      <button class="x" data-act="card-close" data-id="${it.uid}" aria-label="Lipat item ${n}" title="Lipat"><svg class="chev up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="x" data-act="del-item" data-id="${it.uid}" aria-label="Buang item ${n}" ${q.items.length < 2 ? 'disabled' : ''}>×</button>
     </div>
     <div id="axw-${it.uid}" style="display:contents">${areaXHtml(it)}</div>
-    <div class="row">${selHtml(it, 'type', 'Kabinet', Object.fromEntries(Object.entries(CAT).filter(([k, v]) => !v.hidden || k === it.type).map(([k, v]) => [k, v.label])), it.type, '— Pilih kabinet —')}</div>
+    <div class="row">${selHtml(it, 'type', 'Kabinet', { ...Object.fromEntries(Object.entries(CAT).filter(([k, v]) => !v.hidden || k === it.type).map(([k, v]) => [k, v.label])), __new: '+ Lain-lain (taip)' }, newCabFor === it.uid ? '__new' : it.type, '— Pilih kabinet —')}</div>
     <div id="ib-${it.uid}" style="display:contents">${itemBody(it)}</div>
   </div>`;
 }
 function itemBody(it) {
+  if (newCabFor === it.uid) return newCabHtml(it);
   const c = CAT[it.type], manual = isManual(it), sel = (...a) => selHtml(it, ...a);
   if (!c) return `<div class="item-foot"><span id="h-${it.uid}">${itemHint(it)}</span><b id="lt-${it.uid}">${rm(0)}</b></div>`;
   // Item sendiri per sqft: Lebar × Tinggi, harga per sqft.
@@ -772,6 +964,7 @@ function payGoHtml() {
     : `<div class="paygo"><span><b>Status Deal.</b> Simpan dulu, kemudian rekod bayaran.</span><button class="btn paybtn" data-act="save-pay">Simpan &amp; rekod bayaran</button></div>`;
 }
 function renderEditor() {
+  regroup = false;
   $('#editor').innerHTML = `
   <section class="panel">
     <h2>${q.no ? esc(q.no) : 'Quotation baru'} <small><select id="q-status" data-q="status" aria-label="Status" style="width:auto;padding:6px 8px;font-size:13px">${STATUS.map((s) => `<option${s === q.status ? ' selected' : ''}>${s}</option>`).join('')}</select></small></h2>
@@ -784,17 +977,8 @@ function renderEditor() {
     </div>
   </section>
   <section class="panel">
-    <h2>Kabinet <small>harga ikut kaki panjang</small></h2>
-    <div class="stack">${q.items.map(itemHtml).join('')}
-      <button class="btn add" data-act="add-item">+ Tambah kabinet / countertop / backsplash</button></div>
-  </section>
-  <section class="panel">
-    <h2>Aksesori <small>masuk dalam row kabinet</small></h2>
-    <div class="stack" id="agw">${accGroupsHtml()}</div>
-  </section>
-  <section class="panel">
-    <h2>Custom Add-on <small>curve, LED, pocket door</small></h2>
-    <div class="stack" id="xw">${extrasHtml()}</div>
+    <h2>Kabinet <small>ikut kawasan: kabinet, aksesori, custom add-on</small></h2>
+    <div class="stack" id="areas">${areasHtml()}</div>
   </section>
   <section class="panel">
     <h2>Diskaun</h2>
@@ -812,6 +996,7 @@ function refresh() {
     const r = document.getElementById('r-' + it.uid); if (r) r.classList.toggle('need', empty);
     const h = document.getElementById('h-' + it.uid); if (h) h.innerHTML = itemHint(it);
   }
+  document.querySelectorAll('[data-ast]').forEach((el) => { el.textContent = rm(areaSub(el.dataset.ast)); });
   $('#bar-total').textContent = rm(calc(q).total);
   $('#dirty').hidden = !dirty;
   // Lepas simpan (tiada perubahan baru), butang Simpan bertukar jadi "Share PDF"
@@ -852,14 +1037,11 @@ const xArea = (x) => { const it = q.items.find((i) => i.uid === x.to); return it
 const usedAreas = () => { const r = (a) => { const i = AREAS.indexOf(a); return i < 0 ? 500 : i; }; return [...new Set(q.items.map(areaName).filter(Boolean))].sort((a, b) => r(a) - r(b)); };
 const xToList = (x) => { const l = usedAreas(), a = xArea(x); return a && !l.includes(a) ? [...l, a] : l; };
 const xToOpts = (x) => { const a = xArea(x), l = usedAreas(); return `<option value="">Asing (bawah Custom Add-on)</option>` + xToList(x).map((n) => `<option value="${esc(n)}"${a === n ? ' selected' : ''}>${esc(n + (l.includes(n) ? '' : ' (tiada kabinet)'))}</option>`).join(''); };
-function extrasHtml() {
-  return q.extras.map((x) => `<div class="extra">
-        <label class="f xto">Masuk ke<select id="xt-${x.uid}" data-x="${x.uid}" data-f="to">${xToOpts(x)}</select></label>
-        <label class="f">Item<input id="xn-${x.uid}" data-x="${x.uid}" data-f="name" placeholder="cth. Pocket door" value="${esc(x.name)}"></label>
+// Custom item: kawasannya ikut blok tempat ia ditambah (x.to = nama kawasan), jadi tiada lagi dropdown "Masuk ke".
+const extraHtml = (x) => `<div class="extra">
+        <label class="f">Item<input id="xn-${x.uid}" data-x="${x.uid}" data-f="name" placeholder="cth. Pocket door / LED" value="${esc(x.name)}"></label>
         <label class="f">Harga (RM)<input id="xa-${x.uid}" data-x="${x.uid}" data-f="amount" type="number" inputmode="decimal" min="0" step="1" value="${esc(x.amount)}"></label>
-        <button class="x" data-act="del-extra" data-id="${x.uid}" aria-label="Buang custom add-on">×</button></div>`).join('')
-    + `<button class="btn add" data-act="add-extra">+ Tambah custom add-on</button>`;
-}
+        <button class="x" data-act="del-extra" data-id="${x.uid}" aria-label="Buang custom item">×</button></div>`;
 // Bila area kabinet bertukar, bina semula pilihan "Masuk ke" HANYA jika senarai area berubah
 // (select yang baru dipilih tak dibina semula: elak senarai terbuka balik di iPhone).
 function refreshXTo() {
@@ -875,8 +1057,9 @@ const PICK = ['type', 'mat', 'body', 'dt', 'imat'];
 // Satu tempat untuk semua pilihan item (dropdown area/kabinet, butang body/pintu/top). Hanya bekas bergantung dikemas kini.
 function applyPick(it, f, v) {
   const box = (p) => document.getElementById(p + it.uid);
+  const oldArea = areaName(it);
   it[f] = v;
-  if (f === 'area') { const w = box('axw-'), had = !!box('ax-'); if (had !== (it.area === 'x')) w.innerHTML = areaXHtml(it); }
+  if (f === 'area') { const w = box('axw-'), had = !!box('ax-'); if (had !== (it.area === 'x')) w.innerHTML = areaXHtml(it); areaChanged(it, oldArea); }
   else if (f === 'type') {
     if (CAT[it.type].top) { it.door = ''; it.panel = ''; } if (!CAT[it.type].wall) it.tinggi = '';
     if (CAT[it.type].island) { it.imat = 'quartz'; it.irate = TOPRATE('quartz'); } else { it.imat = ''; it.irate = ''; }
@@ -890,6 +1073,8 @@ function applyPick(it, f, v) {
 }
 // Butang pilihan (ganti dropdown body/pintu/top, konsep C): tekan terus, tiada senarai iPhone.
 $('#editor').addEventListener('click', (e) => {
+  const nu = e.target.closest('[data-ncu]');
+  if (nu) { nu.parentElement.querySelectorAll('[data-ncu]').forEach((x) => x.classList.toggle('on', x === nu)); return; }
   const ab = e.target.closest('[data-gacc]');
   if (ab) { const g = (q.accG || []).find((x) => x.uid === ab.dataset.g); if (!g) return; const on = !ab.classList.contains('on'); setAccG(g, ab.dataset.gacc, on); document.getElementById('agb-' + g.uid).innerHTML = agBodyHtml(g); setDirty(); return; }
   const b = e.target.closest('[data-pick]'); if (!b) return;
@@ -905,7 +1090,9 @@ $('#editor').addEventListener('input', (e) => {
   else if (d.q === 'date') q.date = t.value || today();
   else if (d.i) {
     const it = q.items.find((x) => x.uid === d.i); if (!it || PICK.includes(d.f) || d.f === 'area') return;
+    const oldArea = areaName(it);
     it[d.f] = t.type === 'checkbox' ? t.checked : t.value;
+    if (d.f === 'areaX') areaChanged(it, oldArea);
     if (d.f === 'fh' && CAT[it.type].std && !isManual(it)) { it.rate = String(defRate(it)); const r = document.getElementById('r-' + it.uid); if (r) r.value = it.rate; }
     if (d.f === 'tinggi' && CAT[it.type]?.wall && !isManual(it)) { it.rate = String(defRate(it)); const r = document.getElementById('r-' + it.uid); if (r) r.value = it.rate; }
   }
@@ -939,8 +1126,13 @@ $('#editor').addEventListener('change', (e) => {
   // Dropdown item: kemas kini bekas yang bergantung sahaja; dropdown yang dipilih kekal (lihat nota di itemHtml).
   if (d.i && (d.f === 'area' || PICK.includes(d.f))) {
     const it = q.items.find((x) => x.uid === d.i); if (!it) return;
+    // Kabinet "+ Lain-lain (taip)": tunjuk borang nama item baru (select tak dibina semula).
+    if (d.f === 'type' && t.value === '__new') { newCabFor = it.uid; document.getElementById('ib-' + it.uid).innerHTML = newCabHtml(it); return; }
+    if (d.f === 'type') newCabFor = null;
     applyPick(it, d.f, t.value); return;
   }
+  if (d.i && d.f === 'areaX') { rememberArea(t.value); return; }
+  if (d.i && d.f === 'rate') { const it = q.items.find((x) => x.uid === d.i); if (it) rememberRate(it); return; }
   // Auto mm → kaki (user, 30 Nov 2026): nombor 100 ke atas dikira mm, 300mm = 1 kaki (900 → 3, 2400 → 8). Bawah 100 kekal kaki (cth. 20.1).
   if (d.i && (d.f === 'kaki' || d.f === 'tinggi')) {
     const it = q.items.find((x) => x.uid === d.i); if (!it || t.value === '') return;
@@ -964,16 +1156,48 @@ document.addEventListener('click', (e) => {
     }
     if (k && !ACCS[k].custom) ACCS[k].price = p;
     else if (k) Object.assign(ACCS[k], { label: name, scope: sc, price: p });
-    else ACCS['a_' + rid()] = { label: name, scope: sc, price: p, custom: true, hidden: false };
-    catChanged = true; closeAccForm(); toast((k ? 'Disimpan' : 'Ditambah') + '. Tekan "Simpan senarai harga" untuk kekalkan.'); return;
+    else { const nk = 'a_' + rid(); ACCS[nk] = { label: name, scope: sc, price: p, custom: true, hidden: false }; accPick = nk; }
+    if (k) accPick = k;
+    catChanged = true; closeAccForm(); toast((k ? 'Disimpan' : 'Ditambah') + '. Tekan "Simpan tetapan harga" untuk kekalkan.'); return;
   }
-  if (a === 'acc-del') { const k = $('#accf').dataset.edit; if (ACCS[k]?.custom) ACCS[k].hidden = true; catChanged = true; closeAccForm(); toast('Aksesori dibuang. Tekan "Simpan senarai harga" untuk kekalkan.'); return; }
+  if (a === 'acc-del') { const k = $('#accf').dataset.edit; if (ACCS[k]?.custom) ACCS[k].hidden = true; accPick = ''; catChanged = true; closeAccForm(); toast('Aksesori dibuang. Tekan "Simpan tetapan harga" untuk kekalkan.'); return; }
+  if (a === 'nc-add') { addNewCab(id); return; }
+  if (a === 'backup') { backupData(); return; }
+  if (a === 'imp-go') { runImport(); return; }
+  if (a === 'imp-cancel') { impData = null; $('#impbox').innerHTML = ''; return; }
+  if (a === 'area-edit' || a === 'area-new') { $('#areaw').innerHTML = areaFormHtml(a === 'area-edit' ? +id : -1); $('#ar-n')?.focus(); return; }
+  if (a === 'area-cancel') { closeAreaForm(); return; }
+  if (a === 'list-all') {
+    const k = id; listAll[k] = !listAll[k];
+    if (k === 'area') { if (listAll.area) { areaPick = ''; $('#arp').value = ''; } $('#arearows').innerHTML = areaRowsHtml(); $('#areaw').innerHTML = areaAddBtn; }
+    if (k === 'item') { if (listAll.item) { priceType = ''; $('#pt').value = ''; } $('#prows').innerHTML = itemRowsHtml(); closeAddForm(); }
+    if (k === 'acc') { if (listAll.acc) { accPick = ''; $('#ap').value = ''; } $('#arows').innerHTML = accRowsHtml(); $('#aaddw').innerHTML = accAddBtn; }
+    setListBtn(k); return;
+  }
+  if (a === 'area-save') {
+    const i = +($('#areaf').dataset.i ?? -1), n = $('#ar-n').value.trim().slice(0, 40);
+    if (!n) { toast('Taip nama area dulu'); $('#ar-n').focus(); return; }
+    if (AREAS.some((x, j) => j !== i && x.toLowerCase() === n.toLowerCase())) { toast(`Area "${n}" dah ada`); return; }
+    if (i >= 0) AREAS[i] = n; else AREAS.push(n);
+    if (!listAll.area) areaPick = n;
+    closeAreaForm(); renderEditor(); refresh();
+    persistSettings().then((ok) => { if (ok) toast(i >= 0 ? 'Nama area ditukar. Quotation lama kekal guna nama lama.' : `Area "${n}" ditambah.`); }); return;
+  }
+  if (a === 'area-up') { const i = +id; if (i > 0) { [AREAS[i - 1], AREAS[i]] = [AREAS[i], AREAS[i - 1]]; closeAreaForm(); renderEditor(); refresh(); persistSettings(); } return; }
+  if (a === 'area-del') {
+    const i = +($('#areaf').dataset.i ?? -1); if (i < 0) return;
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tekan sekali lagi untuk buang'; return; }
+    const n = AREAS.splice(i, 1)[0]; closeAreaForm(); renderEditor(); refresh();
+    persistSettings().then((ok) => { if (ok) toast(`Area "${n}" dibuang dari senarai. Quotation lama tak berubah.`); }); return;
+  }
   if (a === 'add-ag') {
-    q.accG ||= []; const used = new Set(q.accG.map((g) => g.to)), t = accTargets().find((x) => !used.has(x.v));
-    const g = newAccG(t ? t.v : ''); q.accG.push(g); $('#agw').innerHTML = accGroupsHtml(); setDirty();
+    q.accG ||= []; const ts = areaTargets(b.dataset.area || '');
+    if (!ts.length) { toast('Pilih jenis kabinet dulu'); return; }
+    const used = new Set(q.accG.map((g) => g.to)), t = ts.find((x) => !used.has(x.v)) || ts[0];
+    const g = newAccG(t.v); q.accG.push(g); renderEditor(); setDirty();
     document.querySelector(`[data-ag="${g.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
   }
-  if (a === 'del-ag') { q.accG = (q.accG || []).filter((g) => g.uid !== id); $('#agw').innerHTML = accGroupsHtml(); setDirty(); return; }
+  if (a === 'del-ag') { q.accG = (q.accG || []).filter((g) => g.uid !== id); renderEditor(); setDirty(); return; }
   if (a === 'add-agx' || a === 'del-agx') {
     const g = (q.accG || []).find((x) => x.uid === id); if (!g) return; g.accX ||= [];
     if (a === 'add-agx') g.accX.push({ n: '', p: '' }); else g.accX.splice(+b.dataset.j, 1);
@@ -981,11 +1205,16 @@ document.addEventListener('click', (e) => {
     if (a === 'add-agx') document.getElementById(`agn-${id}-${g.accX.length - 1}`)?.focus();
     return;
   }
-  if (a === 'card-open') { const prev = openCard; openCard = id; if (prev) replaceCard(prev); replaceCard(id); document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
-  if (a === 'card-close') { const it = q.items.find((x) => x.uid === id); openCard = null; if (it && !isDone(it)) { toast(missPick(it) ? `Pilih ${missPick(it)} dulu` : 'Isi panjang dan harga dulu'); return; } replaceCard(id); return; }
-  if (a === 'add-item') { const last = q.items[q.items.length - 1]; const it = newItem('', last?.area || '', last?.areaX || ''); q.items.push(it); openCard = it.uid; renderEditor(); setDirty(); document.querySelector(`[data-card="${it.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  if (a === 'card-open') { const prev = openCard; openCard = id; if (regroup) renderEditor(); else { if (prev) replaceCard(prev); replaceCard(id); } document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  if (a === 'card-close') { const it = q.items.find((x) => x.uid === id); openCard = null; if (it && !isDone(it)) { toast(missPick(it) ? `Pilih ${missPick(it)} dulu` : 'Isi panjang dan harga dulu'); return; } if (regroup) renderEditor(); else replaceCard(id); return; }
+  if (a === 'add-item' || a === 'add-area') {
+    // "+ Tambah kabinet" dalam blok: kabinet baru dalam area itu. "+ Tambah area" (paling bawah): kabinet baru, pilih area dalam dropdown.
+    const src = a === 'add-item' ? q.items.find((x) => areaName(x) === (b.dataset.area || '')) : null;
+    const it = newItem('', src?.area || '', src?.areaX || ''); q.items.push(it); openCard = it.uid; renderEditor(); setDirty();
+    document.querySelector(`[data-card="${it.uid}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   else if (a === 'del-item') { if (q.items.length > 1) { q.extras.forEach((x) => { if (x.to === id) x.to = xArea(x); }); q.items = q.items.filter((x) => x.uid !== id); renderEditor(); setDirty(); } }
-  else if (a === 'add-extra') { const x = { uid: rid(), name: '', amount: '', to: '' }; q.extras.push(x); renderEditor(); setDirty(); document.getElementById('xn-' + x.uid)?.focus(); }
+  else if (a === 'add-extra') { const x = { uid: rid(), name: '', amount: '', to: b.dataset.area || '' }; q.extras.push(x); renderEditor(); setDirty(); document.getElementById('xn-' + x.uid)?.focus(); }
   else if (a === 'del-extra') { q.extras = q.extras.filter((x) => x.uid !== id); renderEditor(); setDirty(); }
   else if (a === 'disc-rm' || a === 'disc-pct') { const m = a === 'disc-rm' ? 'rm' : 'pct'; if (q.disc.mode !== m) { q.disc = { mode: m, value: '' }; renderEditor(); setDirty(); } }
   else if (a === 'new') newOne();
@@ -1003,15 +1232,33 @@ document.addEventListener('click', (e) => {
   else if (a === 'del') delQuote(b, id);
   else if (a === 'save-settings') saveSettings();
   else if (a === 'edit-info') editInfo();
+  else if (a === 'invoice') makeInvoice(id);
   else if (a === 'reset-prices') resetPrices();
   else if (a === 'del-logo') delLogo();
   else if (a === 'add-open') { $('#addw').innerHTML = addFormHtml(); syncAddForm(); }
-  else if (a === 'edit-price') { $('#addw').innerHTML = addFormHtml({ type: priceType, key: id }); syncAddForm(); $('#addf').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  else if (a === 'edit-price') { const t = b.dataset.type; if (t && CAT[t]) { priceType = t; $('#pt').value = t; } $('#addw').innerHTML = addFormHtml({ type: priceType, key: id }); syncAddForm(); $('#addf').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   else if (a === 'add-cancel') closeAddForm();
+  else if (a === 'name-edit') { const t = b.dataset.type; if (t && CAT[t]) { priceType = t; $('#pt').value = t; } if (CAT[priceType]) { $('#addw').innerHTML = nameFormHtml(); $('#namef').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+  else if (a === 'name-save') {
+    const c = CAT[priceType], d = PRICE_DEF.cat[priceType]; if (!c) return;
+    const l = $('#nf-l').value.trim().slice(0, 60) || (d ? d.label : ''), e = $('#nf-e').value.trim().slice(0, 80) || (d ? d.en : '') || l;
+    if (!l) { toast('Taip nama item dulu'); $('#nf-l').focus(); return; }
+    if (Object.entries(CAT).some(([k, x]) => k !== priceType && !x.hidden && x.label.toLowerCase() === l.toLowerCase())) { toast(`"${l}" dah ada`); return; }
+    c.label = l; c.en = e;
+    if (d && e === d.en) { if (d.intro) c.intro = d.intro; else delete c.intro; } else c.intro = e.toLowerCase();
+    if (c.custom && $('#nf-u')) c.sqft = $('#nf-u').value === 'sqft';
+    const o = [...$('#pt').options].find((x) => x.value === priceType); if (o) o.textContent = c.label + (c.custom ? (c.sqft ? ' (sqft)' : ' (kaki)') : '');
+    catChanged = true; $('#prows').innerHTML = itemRowsHtml(); closeAddForm();
+    toast('Nama ditukar. Tekan "Simpan tetapan harga" untuk kekalkan.');
+  }
   else if (a === 'add-price') {
     const f = $('#addf'), [et, ek] = (f.dataset.edit || '').split('|');
-    const t = $('#af-t').value, key = $('#af-b').value + '/' + $('#af-d').value, r = num($('#af-r').value), unit = $('#af-u').value;
+    const t = $('#af-t').value, r = num($('#af-r').value), unit = $('#af-u').value;
+    const bx = $('#af-b').value === 'x' ? $('#af-bx').value.trim() : '', dx = $('#af-d').value === 'x' ? $('#af-dx').value.trim() : '';
+    if ($('#af-b').value === 'x' && !bx) { toast('Taip nama body baru dulu'); $('#af-bx').focus(); return; }
+    if ($('#af-d').value === 'x' && !dx) { toast('Taip nama pintu baru dulu'); $('#af-dx').focus(); return; }
     if (!(r > 0)) { toast('Taip harga dulu'); $('#af-r').focus(); return; }
+    const key = (bx ? matFor('body', bx) : $('#af-b').value) + '/' + (dx ? matFor('door', dx) : $('#af-d').value);
     let type = t;
     if (t === '__new') {
       const name = $('#af-n').value.trim(); if (!name) { toast('Taip nama item dulu'); $('#af-n').focus(); return; }
@@ -1026,18 +1273,18 @@ document.addEventListener('click', (e) => {
       if (c.custom) c.sqft = unit === 'sqft';
     }
     catChanged = true; priceType = type; renderPriceSection(); closeAddForm();
-    toast((et ? 'Disimpan' : 'Ditambah') + '. Tekan "Simpan senarai harga" untuk kekalkan.');
+    toast((et ? 'Disimpan' : 'Ditambah') + '. Tekan "Simpan tetapan harga" untuk kekalkan.');
   }
   else if (a === 'del-combo-form') {
     const [et, ek] = ($('#addf').dataset.edit || '').split('|'), c = CAT[et]; if (!c) return;
     delete c.rates[ek]; if (c.std) delete c.std[ek]; catChanged = true; renderPriceSection(); closeAddForm(); toast('Gabungan dibuang.');
   }
-  else if (a === 'del-cust') { catChanged = true; if (CAT[id]) CAT[id].hidden = true; priceType = ''; renderPriceSection(); toast('Item dibuang. Tekan "Simpan senarai harga" untuk kekalkan.'); }
+  else if (a === 'del-cust') { catChanged = true; if (CAT[id]) CAT[id].hidden = true; priceType = ''; renderPriceSection(); toast('Item dibuang. Tekan "Simpan tetapan harga" untuk kekalkan.'); }
   else if (a === 'del-sign') delSign();
 });
 
 // ---------- tabs ----------
-const TABS = ['h', 'q', 'r', 'p', 's'];
+const TABS = ['h', 'q', 'r', 'k', 'g', 'p', 's'];
 function showTab(t, keepFilter) {
   if (!TABS.includes(t)) t = 'h';
   // User (1 Dis 2026): setiap kali buka Leads / Rekod, mula dari "Semua", bukan filter terakhir.
@@ -1052,6 +1299,8 @@ function showTab(t, keepFilter) {
   if (t === 'r') renderRecords();
   if (t === 's') { setEdit = false; renderSettings(); }
   if (t === 'p') renderPrices();
+  if (t === 'k') { if (!hDirty) hDraft = null; renderHadir(); }
+  if (t === 'g') renderGaji();
   try { localStorage.setItem('qk2-tab', t); } catch {}
 }
 document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -1088,16 +1337,33 @@ function newOne() { if (dirty && !confirmNew) { confirmNew = true; toast('Ada pe
 let confirmNew = false;
 function openQuote(id, dup) {
   const r = quotes.find((x) => x.id === id); if (!r) return; openCard = null;
+  q = loadQuote(r, dup);
+  dirty = dup; renderEditor(); refresh(); showTab('q'); window.scrollTo(0, 0);
+  toast(dup ? 'Salinan dibuat. Ubah dan simpan sebagai quotation baru.' : 'Dibuka · ' + r.no);
+}
+// Bina objek quote yang boleh diedit/dicetak dari rekod tersimpan (tanpa buka editor).
+function loadQuote(r, dup) {
   const copy = JSON.parse(JSON.stringify(r));
+  let q;
   // uid item baru setiap kali dibuka: simpan peta lama → baru supaya tambahan kekal "Masuk ke" kabinet yang betul.
   const uidMap = {}, reUid = (it) => { const nu = rid(); if (it.uid) uidMap[it.uid] = nu; return nu; };
   q = { id: dup ? null : r.id, no: dup ? '' : r.no, status: dup ? 'Draft' : (r.status || 'Draft'), date: dup ? today() : (r.date || today()), createdAt: dup ? null : r.createdAt, leadId: dup ? null : (r.leadId || null),
     customer: copy.customer || { name: '', phone: '', area: '' }, items: ((x) => x.length ? x : [newItem()])((copy.items || []).filter((it) => (ensureCustom(it), CAT[it.type])).map((it) => ({ ...normItem(it), uid: reUid(it) }))), acc: Array.isArray(copy.acc) ? copy.acc : undefined, extras: (copy.extras || []).map((x) => ({ ...x, uid: rid(), to: uidMap[x.to] || x.to || '' })), disc: copy.disc || { mode: 'rm', value: '' } };
-  if (!q.items.length) q.items = [newItem()];
   q.accG = Array.isArray(copy.accG) ? copy.accG.map((g) => ({ ...g, uid: rid(), to: uidMap[g.to] || g.to || '' })) : undefined;
   migrateAcc(q, copy.acc);
-  dirty = dup; renderEditor(); refresh(); showTab('q'); window.scrollTo(0, 0);
-  toast(dup ? 'Salinan dibuat. Ubah dan simpan sebagai quotation baru.' : 'Dibuka · ' + r.no);
+  return q;
+}
+// ---------- Invoice (1 Dis 2026): salinan quotation Deal sebagai INVOICE, jumlah pukal sahaja ----------
+const invNo = (no) => String(no || '').replace(/^QT/, 'INV') || 'INV';
+async function makeInvoice(id) {
+  const r = quotes.find((x) => x.id === id); if (!r) return;
+  if (!dl) { toast('Download tak tersedia dalam paparan ini'); return; }
+  if (!window.jspdf) { toast('Pembina PDF tak dapat dimuat. Semak internet dan muat semula.'); return; }
+  const keep = q; let blob;
+  try { q = loadQuote(r, false); blob = buildPdf(true); } catch { toast('Invoice tak dapat dibuat. Cuba lagi.'); return; } finally { q = keep; }
+  const name = `${invNo(r.no)} ${r.customer?.name || ''}`.replace(/[^\w\- .]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) + '.pdf';
+  try { await dl.save({ filename: name, data: blob }); toast('Invoice ' + invNo(r.no) + ' sedia.'); }
+  catch (e) { if (e?.code !== 'declined') toast('Invoice tak dapat disimpan. Cuba lagi.'); }
 }
 async function delQuote(btn, id) {
   if (!btn.classList.contains('confirm')) { btn.classList.add('confirm'); btn.textContent = 'Sahkan padam'; setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = 'Padam'; }, 4000); return; }
@@ -1159,7 +1425,8 @@ function renderRecords() {
     ${deal || n ? `<div class="paybar"><div class="pb"><i style="width:${pct}%"></i></div><small>Dibayar ${rm(paid)} · Baki ${rm(Math.max(0, r2(total - paid)))}</small></div>` : ''}
     <div class="acts"><select data-st="${esc(r.id)}" aria-label="Tukar status ${esc(r.no)}">${STATUS.map((s) => `<option${s === (r.status || 'Draft') ? ' selected' : ''}>${s}</option>`).join('')}</select>
       <button class="btn" data-act="open" data-id="${esc(r.id)}">Edit</button><button class="btn" data-act="dup" data-id="${esc(r.id)}">Duplicate</button><button class="btn danger" data-act="del" data-id="${esc(r.id)}">Padam</button>
-      ${deal || n ? `<button class="btn paybtn${openPay === r.id ? ' on' : ''}" data-act="pay-open" data-id="${esc(r.id)}">${n ? 'Bayaran (' + n + ')' : '+ Rekod bayaran'}</button>` : ''}</div>
+      ${deal || n ? `<button class="btn paybtn${openPay === r.id ? ' on' : ''}" data-act="pay-open" data-id="${esc(r.id)}">${n ? 'Bayaran (' + n + ')' : '+ Rekod bayaran'}</button>` : ''}
+      ${deal ? `<button class="btn primary" data-act="invoice" data-id="${esc(r.id)}">🧾 Invoice</button>` : ''}</div>
     ${openPay === r.id ? payPanelHtml(r) : ''}
   </div>`; }).join('');
 }
@@ -1251,11 +1518,11 @@ async function delPayment(btn, id, pid) {
     toast('Bayaran dibuang');
   } catch { toast('Tak dapat buang. Cuba lagi.'); }
 }
-// Tukar status di Rekod. Bila jadi Deal: terus buka panel rekod bayaran (user, 1 Dis 2026).
+// Tukar status di Rekod. User (2 Dis 2026): bila jadi Deal, JANGAN buka panel bayaran sendiri; cuma keluar butang Invoice & Rekod bayaran.
 $('#records').addEventListener('change', async (e) => {
   const id = e.target.dataset.st; if (!id) return; e.target.blur();
   const st = e.target.value; await setStatus(id, st);
-  if (st === 'Deal') goPay(id, true);
+  if (st === 'Deal') { const r = quotes.find((x) => x.id === id); if (r) r.status = 'Deal'; renderRecords(); toast('Tahniah, deal! Tekan 🧾 Invoice atau + Rekod bayaran bila perlu.'); }
 });
 function goPay(id, fromDeal) {
   openPay = id; payDraft = null;
@@ -1268,6 +1535,15 @@ function goPay(id, fromDeal) {
 // ---------- settings ----------
 let priceType = '', confirmReset = false, catChanged = false; // '' = belum pilih item (senarai kosong)
 // Senarai harga: dropdown pilih item, kemudian harga gabungan item itu (boleh ubah). Dropdown tak dibina semula selepas dipilih (iPhone).
+// V62: dropdown + "Tunjuk semua" untuk Area, Item, Aksesori (rupa sama). Pilih dari dropdown = tutup senarai penuh.
+const listAll = { area: false, item: false, acc: false };
+let areaPick = '';
+const listCount = (k) => k === 'area' ? AREAS.length : k === 'item' ? Object.values(CAT).filter((c) => !c.hidden).length : Object.values(ACCS).filter((a) => !a.hidden).length;
+const listBtn = (k) => `<button class="btn sm" data-act="list-all" data-id="${k}" id="la-${k}">${listAll[k] ? 'Tutup senarai' : `Tunjuk semua (${listCount(k)})`}</button>`;
+const listRow = (k) => `<div class="lall">${listBtn(k)}</div>`;
+const setListBtn = (k) => { const b = $('#la-' + k); if (b) b.outerHTML = listBtn(k); };
+// Item: senarai penuh = setiap item (tajuk) + spesifikasi & harga + Edit.
+const itemRowsHtml = () => listAll.item ? Object.entries(CAT).filter(([, c]) => !c.hidden).map(([k, c]) => `<div class="lgrp"><div class="lgh">${esc(c.label)}</div>${priceRowsHtml(k)}</div>`).join('') : priceRowsHtml(priceType);
 function priceRowsHtml(type) {
   if (!CAT[type]) return '';
   const c = CAT[type], inp = (f, key, v) => `<input type="number" inputmode="decimal" min="0" step="1" data-pr="${type}|${f}|${key}" value="${esc(v || '')}" placeholder="0" aria-label="${esc(priceKeyLabel(type, key))}">`;
@@ -1275,27 +1551,31 @@ function priceRowsHtml(type) {
   const per = c.sqft ? '/sqft' : '/kaki';
   const rows = c.top
     ? Object.keys(c.rates).map((key) => `<div class="prow one"><span>${esc(priceKeyLabel(type, key))}</span><label>RM sekaki${inp('rates', key, c.rates[key])}</label></div>`).join('')
-    : Object.keys(c.rates).map((key) => `<div class="prow pv"><span>${esc(priceKeyLabel(type, key))}</span><b>RM${c.rates[key]}${per}${c.std ? `<small>Standard RM${c.std[key] ?? c.rates[key]}</small>` : ''}</b><button class="btn sm" data-act="edit-price" data-id="${esc(key)}">Edit</button></div>`).join('');
+    : Object.keys(c.rates).map((key) => `<div class="prow pv"><span>${esc(priceKeyLabel(type, key))}</span><b>RM${c.rates[key]}${per}${c.std ? `<small>Standard RM${c.std[key] ?? c.rates[key]}</small>` : ''}</b><button class="btn sm" data-act="edit-price" data-type="${type}" data-id="${esc(key)}">Edit</button></div>`).join('');
   const tall = c.wall ? `<div class="prow-h">Tambahan sekaki bila tinggi lebih ${WALL_MAX_H} kaki</div>` + Object.keys(TALL_ADD).map((k) => `<div class="prow one"><span>Pintu ${esc(DOOR[k] || k)}</span><label>+ RM${`<input type="number" inputmode="decimal" min="0" step="1" data-tall="${k}" value="${esc(TALL_ADD[k])}">`}</label></div>`).join('') : '';
-  // Item sendiri: nama boleh diubah di sini; kira ikut diubah dalam borang Edit. Item boleh dibuang.
-  const head = c.custom ? `<label class="f">Nama item<input id="cn-${type}" data-cu="${type}" data-k="label" value="${esc(c.label)}"></label>` : '';
+  // Round 2: semua item boleh tukar nama (dalam app + dalam PDF). Item sendiri boleh dibuang.
+  const head = `<div class="prow pv"><span>${c.custom ? (c.sqft ? 'Kira ikut <b>sqft</b>' : 'Kira ikut <b>kaki</b>') : 'Nama item'}<small class="sc">PDF: ${esc(c.en)}</small></span><b></b><button class="btn sm" data-act="name-edit" data-type="${type}">Edit nama item</button></div>`;
   const foot = c.custom ? `<div><button class="lnk" data-act="del-cust" data-id="${type}">Buang item "${esc(c.label)}"</button></div>` : '';
   return head + (rows || '<p class="pnote">Belum ada harga.</p>') + tall + foot;
 }
-const ptOpts = () => `<option value="" disabled${priceType ? '' : ' selected'}>— Sila pilih item —</option>` + Object.entries(CAT).filter(([, c]) => !c.hidden).map(([k, c]) => `<option value="${k}"${k === priceType ? ' selected' : ''}>${esc(c.label)}${c.custom ? (c.sqft ? ' (sqft)' : ' (kaki)') : ''}</option>`).join('');
+// 4 Dis 2026: "Sila pilih item" boleh dipilih semula (dulu disabled, tak boleh patah balik).
+const ptOpts = () => `<option value=""${priceType ? '' : ' selected'}>— Sila pilih item —</option>` + Object.entries(CAT).filter(([, c]) => !c.hidden).map(([k, c]) => `<option value="${k}"${k === priceType ? ' selected' : ''}>${esc(c.label)}${c.custom ? (c.sqft ? ' (sqft)' : ' (kaki)') : ''}</option>`).join('');
 // Borang "+ Tambah item": pilih item sedia ada atau item baru → body → pintu → kira ikut → harga.
 // edit = { type, key } untuk ubah harga sedia ada (borang sama, data terisi); tanpa edit = tambah baru.
 function addFormHtml(edit) {
   const opt = (o, cur) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
   const [eb, ed] = edit ? edit.key.split('/') : [], ec = edit && CAT[edit.type];
-  const items = edit ? `<option value="${edit.type}" selected>${esc(ec.label)}</option>`
-    : `<option value="__new" selected>+ Item baru (taip nama)</option>` + Object.entries(CAT).filter(([, c]) => !c.hidden && !c.top).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join('');
+  // 4 Dis 2026 (board Tetapan Harga): belum pilih item = borang item baru; dah pilih item = tambah spek (body/pintu) untuk item itu sahaja.
+  const t0 = edit ? edit.type : (CAT[priceType] && !CAT[priceType].top ? priceType : '__new');
+  const items = t0 === '__new' ? '<option value="__new" selected>+ Item baru</option>' : `<option value="${t0}" selected>${esc(CAT[t0].label)}</option>`;
   const canDel = edit && (ec.custom || !(edit.key in PRICE_DEF.cat[edit.type].rates));
+  const title = edit ? 'Edit harga' : t0 === '__new' ? 'Kabinet / item baru' : `Tambah spesifikasi: ${esc(CAT[t0].label)}`;
   return `<div class="padd" id="addf"${edit ? ` data-edit="${edit.type}|${edit.key}"` : ''}>
-    <div class="prow-h" style="margin:0">${edit ? 'Edit harga' : 'Tambah item'}</div>
-    <label class="f">Item<select id="af-t"${edit ? ' disabled' : ''}>${items}</select></label>
+    <div class="prow-h" style="margin:0">${title}</div>
+    <label class="f"${t0 === '__new' ? ' hidden' : ''}>Item<select id="af-t" disabled>${items}</select></label>
     <div id="af-nw"><label class="f">Nama item baru<input id="af-n" placeholder="cth. Wall Panel"></label></div>
-    <div class="two-eq"><label class="f">Body<select id="af-b">${opt(BODY, eb)}</select></label><label class="f">Pintu<select id="af-d">${opt(DOOR, ed)}</select></label></div>
+    <div class="two-eq"><label class="f">Body<select id="af-b">${opt(BODY, eb)}<option value="x">Lain-lain (taip)</option></select></label><label class="f">Pintu<select id="af-d">${opt(DOOR, ed)}<option value="x">Lain-lain (taip)</option></select></label></div>
+    <div class="two-eq"><label class="f" id="af-bxw" hidden>Nama body baru<input id="af-bx" placeholder="cth. Plywood" autocomplete="off"></label><label class="f" id="af-dxw" hidden>Nama pintu baru<input id="af-dx" placeholder="cth. Aluminium frame" autocomplete="off"></label></div>
     <div class="two-eq"><label class="f">Kira ikut<select id="af-u"><option value="kaki">Per kaki</option><option value="sqft">Per sqft</option></select></label>
       <label class="f"><span id="af-rl">Harga (RM)</span><input id="af-r" type="number" inputmode="decimal" min="0" step="1" value="${edit ? esc(ec.rates[edit.key]) : ''}"></label></div>
     <div class="two-eq" id="af-sw" hidden><span></span><label class="f">Harga standard (RM)<input id="af-s" type="number" inputmode="decimal" min="0" step="1" placeholder="sama" value="${edit && ec.std ? esc(ec.std[edit.key] ?? '') : ''}"></label></div>
@@ -1310,13 +1590,26 @@ function syncAddForm() {
   u.disabled = !isNew && !c.custom;
   $('#af-rl').textContent = c && c.std ? 'Harga full height (RM)' : 'Harga (RM)';
 }
-// Butang "+ Tambah item" keluar selepas item dipilih (user, 30 Nov 2026).
-const addBtnHtml = () => priceType ? '<button class="btn add" data-act="add-open">+ Tambah item</button>' : '';
+// 4 Dis 2026: belum pilih item = "+ Kabinet / item baru"; dah pilih item = "+ Tambah harga (spek lain)" sahaja (countertop: harga diubah terus, tiada butang).
+const addBtnHtml = () => !priceType ? '<button class="btn add" data-act="add-open">+ Kabinet / item baru</button>'
+  : CAT[priceType] && !CAT[priceType].top ? '<button class="btn add" data-act="add-open">+ Tambah spesifikasi lain</button>' : '';
 const closeAddForm = () => { $('#addw').innerHTML = addBtnHtml(); };
-function renderPriceSection() { $('#pt').innerHTML = ptOpts(); $('#prows').innerHTML = priceRowsHtml(priceType); closeAddForm(); }
-// Senarai aksesori dalam tab Senarai Harga: papar + Edit (borang sama untuk tambah/ubah).
+function nameFormHtml() {
+  const c = CAT[priceType];
+  return `<div class="padd" id="namef"><div class="prow-h" style="margin:0">Edit nama item</div>
+    <label class="f">Nama dalam app<input id="nf-l" value="${esc(c.label)}" autocomplete="off"></label>
+    <label class="f">Nama dalam PDF (English)<input id="nf-e" value="${esc(c.en)}" autocomplete="off"></label>
+    ${c.custom ? `<label class="f">Kira ikut<select id="nf-u"><option value="kaki"${c.sqft ? '' : ' selected'}>Per kaki</option><option value="sqft"${c.sqft ? ' selected' : ''}>Per sqft</option></select></label>` : ''}
+    ${c.custom ? '' : '<p class="pnote" style="margin:0">Kosongkan untuk guna nama asal.</p>'}
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="name-save">Simpan</button><button class="btn" data-act="add-cancel">Batal</button></div></div>`;
+}
+function renderPriceSection() { $('#pt').innerHTML = ptOpts(); $('#prows').innerHTML = itemRowsHtml(); closeAddForm(); setListBtn('item'); }
+// Senarai aksesori dalam tab Tetapan Harga: papar + Edit (borang sama untuk tambah/ubah).
 const accAddBtn = '<button class="btn add" data-act="acc-open">+ Tambah aksesori</button>';
-const accRowsHtml = () => Object.entries(ACCS).filter(([, a]) => !a.hidden).map(([k, a]) => `<div class="prow pv"><span>${esc(a.label)}<small class="sc">${esc(ACC_SCOPE[a.scope] || '')}</small></span><b>${num(a.price) ? 'RM' + num(a.price) : 'Free'}</b><button class="btn sm" data-act="acc-edit" data-id="${k}">Edit</button></div>`).join('');
+// 4 Dis 2026: aksesori ikut dropdown (macam item); hanya yang dipilih dipapar.
+let accPick = '';
+const apOpts = () => `<option value=""${ACCS[accPick] && !ACCS[accPick].hidden ? '' : ' selected'}>— Sila pilih aksesori —</option>` + Object.entries(ACCS).filter(([, a]) => !a.hidden).map(([k, a]) => `<option value="${k}"${k === accPick ? ' selected' : ''}>${esc(a.label)}</option>`).join('');
+const accRowsHtml = () => Object.entries(ACCS).filter(([k, a]) => !a.hidden && (listAll.acc || k === accPick)).map(([k, a]) => `<div class="prow pv"><span>${esc(a.label)}<small class="sc">${esc(ACC_SCOPE[a.scope] || '')}</small></span><b>${num(a.price) ? 'RM' + num(a.price) : 'Free'}</b><button class="btn sm" data-act="acc-edit" data-id="${k}">Edit</button></div>`).join('');
 function accFormHtml(k) {
   const a = k ? ACCS[k] : null, fixed = a && !a.custom;
   const sc = Object.entries(ACC_SCOPE).filter(([s]) => s !== 'base' || (a && a.scope === 'base')).map(([s, l]) => `<option value="${s}"${(a ? a.scope : 'all') === s ? ' selected' : ''}>${esc(l)}</option>`).join('');
@@ -1327,18 +1620,33 @@ function accFormHtml(k) {
       <label class="f">Harga (RM)<input id="ac-p" type="number" inputmode="decimal" min="0" step="1" placeholder="kosong = free" value="${a && num(a.price) ? num(a.price) : ''}"></label></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="acc-save">${k ? 'Simpan' : 'Tambah'}</button>${a && a.custom ? '<button class="btn danger" data-act="acc-del">Buang</button>' : ''}<button class="btn" data-act="acc-cancel">Batal</button></div></div>`;
 }
-const closeAccForm = () => { $('#aaddw').innerHTML = accAddBtn; $('#arows').innerHTML = accRowsHtml(); };
-// Tab "Senarai Harga" (asing dari Tetapan Syarikat sejak 30 Nov 2026)
+const closeAccForm = () => { $('#aaddw').innerHTML = accAddBtn; $('#ap').innerHTML = apOpts(); $('#arows').innerHTML = accRowsHtml(); setListBtn('acc'); };
+const areaRowsHtml = () => AREAS.length ? AREAS.map((a, i) => (listAll.area || a === areaPick) ? `<div class="prow pv"><span>${esc(a)}</span><b></b><button class="btn sm" data-act="area-edit" data-id="${i}">Edit</button></div>` : '').join('') : '<p class="pnote" style="margin:0">Belum ada area. Tekan "+ Tambah area".</p>';
+const arpOpts = () => `<option value=""${AREAS.includes(areaPick) ? '' : ' selected'}>— Sila pilih area —</option>` + AREAS.map((a) => `<option value="${esc(a)}"${a === areaPick ? ' selected' : ''}>${esc(a)}</option>`).join('');
+const areaAddBtn = '<button class="btn add" data-act="area-new">+ Tambah area</button>';
+function areaFormHtml(i) {
+  const n = i >= 0 ? AREAS[i] : '';
+  return `<div class="padd" id="areaf" data-i="${i}"><div class="prow-h" style="margin:0">${i >= 0 ? 'Edit area' : 'Tambah area'}</div>
+    <label class="f">Nama area<input id="ar-n" value="${esc(n)}" placeholder="cth. Study Room" autocomplete="off"></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="area-save">${i >= 0 ? 'Simpan' : 'Tambah'}</button>${i > 0 ? `<button class="btn" data-act="area-up" data-id="${i}">↑ Naik</button>` : ''}${i >= 0 ? '<button class="btn danger" data-act="area-del">Buang</button>' : ''}<button class="btn" data-act="area-cancel">Batal</button></div></div>`;
+}
+const closeAreaForm = () => { if (!AREAS.includes(areaPick)) areaPick = ''; $('#arp').innerHTML = arpOpts(); $('#arearows').innerHTML = areaRowsHtml(); $('#areaw').innerHTML = areaAddBtn; setListBtn('area'); };
+// Tab "Tetapan Harga" (asing dari Tetapan Syarikat sejak 30 Nov 2026)
 function renderPrices() {
-  $('#prices').innerHTML = `<h2>Senarai harga <small>harga asal setiap item; masih boleh ubah dalam quotation</small></h2>
-    <label class="f">Item<select id="pt">${ptOpts()}</select></label>
-    <div id="prows" class="prows">${priceRowsHtml(priceType)}</div>
+  $('#prices').innerHTML = `<h2>Area / Kawasan <small>susunan dalam dropdown quotation &amp; PDF</small></h2>
+    <div class="f lsel"><div class="lhd"><span>Area</span>${listBtn('area')}</div><select id="arp" aria-label="Area">${arpOpts()}</select></div>
+    <div id="arearows" class="prows">${areaRowsHtml()}</div>
+    <div id="areaw">${areaAddBtn}</div>
+    <h2 style="margin-top:8px">Tetapan Harga <small>harga asal setiap item; masih boleh ubah dalam quotation</small></h2>
+    <div class="f lsel"><div class="lhd"><span>Item</span>${listBtn('item')}</div><select id="pt" aria-label="Item">${ptOpts()}</select></div>
+    <div id="prows" class="prows">${itemRowsHtml()}</div>
     <div id="addw" style="margin-top:10px">${addBtnHtml()}</div>
     <p class="pnote">Harga baru dipakai untuk item yang ditambah selepas ini. Quotation lama tak berubah.</p>
     <h2 style="margin-top:8px">Aksesori <small>tick dalam setiap kabinet; harga kosong = free</small></h2>
+    <div class="f lsel"><div class="lhd"><span>Aksesori</span>${listBtn('acc')}</div><select id="ap" aria-label="Aksesori">${apOpts()}</select></div>
     <div id="arows" class="prows">${accRowsHtml()}</div>
     <div id="aaddw">${accAddBtn}</div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" data-act="save-settings">Simpan senarai harga</button>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" data-act="save-settings">Simpan tetapan harga</button>
       <span class="sub" style="color:var(--muted);font-size:13px">${storeReady ? 'Disimpan dalam rekod peribadi anda.' : 'Hanya untuk sesi ini (rekod tak tersedia).'}</span></div>
     <h2 style="margin-top:8px">Reset harga <small>kalau tersalah ubah</small></h2>
     <div><button class="btn danger" data-act="reset-prices">Kosongkan semua harga</button></div>`;
@@ -1375,7 +1683,70 @@ function renderSettings() {
       <label class="btn" style="cursor:pointer">${sign ? 'Tukar gambar' : 'Pilih gambar tandatangan'}<input type="file" accept="image/*" id="sign-file" hidden></label>
       ${sign ? '<button class="btn danger" data-act="del-sign">Buang</button>' : ''}
       <button class="btn primary" data-act="save-settings" style="margin-left:auto">Simpan</button></div>
-    ${storeReady ? '' : '<p style="color:var(--muted);font-size:13px;margin:0">Tetapan hanya untuk sesi ini (rekod tak tersedia).</p>'}` : ''}`;
+    ${storeReady ? '' : '<p style="color:var(--muted);font-size:13px;margin:0">Tetapan hanya untuk sesi ini (rekod tak tersedia).</p>'}` : ''}
+    <h2 style="margin-top:8px">Backup data <small>semua quotation, bayaran, harga & tetapan dalam satu fail</small></h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="backup">⬇ Backup data</button>${CAN_IMPORT ? '<label class="btn" style="cursor:pointer">⬆ Import backup<input type="file" accept=".json,application/json,text/plain" id="imp-file" hidden></label>' : ''}</div>
+    <div id="impbox"></div>`;
+}
+// ---------- Backup / import (user, 2 Dis 2026) ----------
+// Backup: satu fail JSON (settings + harga + area, tandatangan, logo, semua quote dengan bayaran). Import hanya dalam app baru (CAN_IMPORT).
+// Gambar bukti bayaran disimpan dalam storan app; app baru guna ASSET_MAP (id lama → id baru) yang disalin oleh Claude.
+const CAN_IMPORT = false, ASSET_MAP = {};
+async function backupData() {
+  if (!storeReady || !settingsDoc) { toast('Rekod tak tersedia dalam paparan ini'); return; }
+  if (!dl) { toast('Download tak tersedia dalam paparan ini'); return; }
+  let data;
+  try {
+    const [sn, sg, lg] = await Promise.all([settingsDoc.get(), signDoc.get().catch(() => null), logoDoc.get().catch(() => null)]);
+    data = { app: 'quotation-backup', v: 1, at: new Date().toISOString(), settings: sn.exists ? sn.data() : null, sign: sg?.exists ? sg.data() : null, logo: lg?.exists ? lg.data() : null, quotes: quotes.map((r) => ({ ...r })) };
+  } catch { toast('Tak dapat baca rekod. Cuba lagi.'); return; }
+  const text = JSON.stringify(data), name = `Backup Quotation ${today()}`;
+  try { await dl.save({ filename: name + '.json', data: new Blob([text], { type: 'application/json' }) }); }
+  catch (e) {
+    if (e?.code === 'declined') return;
+    try { await dl.save({ filename: name + '.txt', data: new Blob([text], { type: 'text/plain' }) }); } catch (e2) { if (e2?.code !== 'declined') toast('Backup tak berjaya. Cuba lagi.'); return; }
+  }
+  toast(`Backup siap: ${data.quotes.length} quotation. Simpan fail ni elok-elok.`);
+}
+let impData = null;
+async function readImport(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d?.app !== 'quotation-backup' || !Array.isArray(d.quotes)) throw new Error('bukan backup');
+    impData = d;
+    const pays = d.quotes.reduce((a, r) => a + (r.pay || []).length, 0);
+    $('#impbox').innerHTML = `<div class="padd"><b>Backup ${esc(String(d.at || '').slice(0, 10))}</b><span class="pnote" style="margin:0">${d.quotes.length} quotation · ${pays} bayaran · ${d.settings ? 'harga & tetapan' : 'tiada tetapan'} · ${d.logo ? 'logo' : 'tiada logo'} · ${d.sign ? 'tandatangan' : 'tiada tandatangan'}.<br>Quotation dengan nombor sama akan diganti. Quotation lain dalam app ni kekal.</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="imp-go">Sahkan import</button><button class="btn" data-act="imp-cancel">Batal</button></div></div>`;
+  } catch { impData = null; toast('Fail ni bukan backup yang sah'); }
+}
+async function runImport() {
+  const d = impData; if (!d || !storeReady) return;
+  const btn = document.querySelector('[data-act="imp-go"]'); if (btn) { btn.disabled = true; btn.textContent = 'Mengimport…'; }
+  try {
+    if (d.settings) await settingsDoc.set(d.settings);
+    if (d.sign) await signDoc.set(d.sign);
+    if (d.logo) await logoDoc.set(d.logo);
+    let n = 0;
+    for (const r of d.quotes) {
+      const { id, ...rest } = r; if (!id) continue;
+      rest.pay = (rest.pay || []).map((p) => p.proof?.id && ASSET_MAP[p.proof.id] ? { ...p, proof: { ...p.proof, id: ASSET_MAP[p.proof.id] } } : p);
+      await quotesCol.doc(id).set(rest); n++;
+    }
+    applySettingsDoc(d.settings || {}); applySignLogo(d.sign, d.logo);
+    impData = null; $('#impbox').innerHTML = ''; renderSettings(); renderEditor(); refresh(); hdLogo();
+    toast(`Import siap: ${n} quotation.`);
+  } catch { toast('Import terhenti. Cuba lagi (data yang dah masuk kekal).'); if (btn?.isConnected) { btn.disabled = false; btn.textContent = 'Sahkan import'; } }
+}
+function applySettingsDoc(d) {
+  settings = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((k) => [k, typeof d[k] === 'string' && d[k].trim() ? d[k] : DEFAULT_SETTINGS[k]]));
+  if (d.prices && typeof d.prices === 'object') applyPrices(d.prices);
+  // Simpanan lama (sebelum Round 2): area asal tetap + areasX (area ditaip). Gabung jadi satu senarai.
+  AREAS = cleanAreas(Array.isArray(d.areas) ? d.areas : [...DEF_AREAS, ...(Array.isArray(d.areasX) ? d.areasX : [])]);
+}
+function applySignLogo(sg, lg) {
+  if (typeof lg?.g === 'string' && lg.g.startsWith('data:image/jpeg;base64,') && typeof lg?.w === 'string' && lg.w.startsWith('data:image/jpeg;base64,')) logo = { g: lg.g, w: lg.w };
+  if (typeof sg?.img === 'string' && sg.img.startsWith('data:image/png;base64,') && sg.w > 0 && sg.h > 0) sign = { img: sg.img, w: sg.w, h: sg.h };
 }
 const onSettingsInput = (e) => {
   const d = e.target.dataset;
@@ -1393,9 +1764,13 @@ const onSettingsInput = (e) => {
 const onSettingsChange = (e) => {
   if (e.target.id === 'sign-file') { setSign(e.target.files?.[0]); e.target.value = ''; return; }
   if (e.target.id === 'logo-file') { setLogo(e.target.files?.[0]); e.target.value = ''; return; }
+  if (e.target.id === 'imp-file') { readImport(e.target.files?.[0]); e.target.value = ''; return; }
   if (e.target.tagName === 'SELECT') e.target.blur(); // tutup senarai pilihan di iPhone
-  if (e.target.id === 'pt') { priceType = e.target.value; $('#prows').innerHTML = priceRowsHtml(priceType); if (!$('#addf') || $('#addf').dataset.edit) closeAddForm(); return; }
+  if (e.target.id === 'pt') { priceType = e.target.value; listAll.item = false; $('#prows').innerHTML = itemRowsHtml(); closeAddForm(); setListBtn('item'); return; }
+  if (e.target.id === 'ap') { accPick = e.target.value; listAll.acc = false; setListBtn('acc'); $('#arows').innerHTML = accRowsHtml(); if ($('#accf')?.dataset.edit) $('#aaddw').innerHTML = accAddBtn; return; }
   if (e.target.id === 'af-t') { syncAddForm(); return; }
+  if (e.target.id === 'arp') { areaPick = e.target.value; listAll.area = false; setListBtn('area'); $('#arearows').innerHTML = areaRowsHtml(); $('#areaw').innerHTML = areaAddBtn; return; }
+  if (e.target.id === 'af-b' || e.target.id === 'af-d') { const w = $('#' + e.target.id + 'xw'); w.hidden = e.target.value !== 'x'; return; }
   // harga kosong/0 bila keluar dari kotak: pulangkan nilai semasa
   const d = e.target.dataset;
   if (d.pr) { const [type, f, key] = d.pr.split('|'); e.target.value = CAT[type][f][key]; }
@@ -1405,15 +1780,15 @@ for (const el of [$('#settings'), $('#prices')]) { el.addEventListener('input', 
 async function saveSettings() {
   if (tab === 's') { const s = [1, 2, 3].reduce((a, i) => a + num(settings['payP' + i]), 0); if (Math.round(s) !== 100) { toast('Jadual bayaran mesti jumlah 100% (sekarang ' + s + '%)'); return; } }
   if (!storeReady) { toast('Tetapan dipakai untuk sesi ini sahaja'); return; }
-  try { await settingsDoc.set({ ...settings, prices: priceOverrides() }); toast(tab === 'p' ? 'Senarai harga disimpan' : 'Maklumat disimpan'); } catch { toast('Tak dapat simpan tetapan. Cuba lagi.'); return; }
+  try { await settingsDoc.set(settingsPayload()); toast(tab === 'p' ? 'Tetapan harga disimpan' : 'Maklumat disimpan'); } catch { toast('Tak dapat simpan tetapan. Cuba lagi.'); return; }
   if (tab === 's') { setEdit = false; renderSettings(); hdLogo(); renderPaper(); }
 }
 // tekan kotak yang dikunci: beri tahu cara edit
 $('#settings').addEventListener('click', (e) => { if (e.target.matches('input[readonly][data-s]')) toast('Tekan "Edit maklumat" dulu untuk ubah.'); });
 async function resetPrices() {
   if (!confirmReset) { confirmReset = true; toast('Tekan "Kosongkan semua harga" sekali lagi untuk sahkan.'); setTimeout(() => { confirmReset = false; }, 4000); return; }
-  confirmReset = false; applyPrices({}); $('#prows').innerHTML = priceRowsHtml(priceType); if ($('#arows')) closeAccForm();
-  if (storeReady) { try { await settingsDoc.set({ ...settings, prices: priceOverrides() }); } catch { toast('Tak dapat simpan. Cuba lagi.'); return; } }
+  confirmReset = false; applyPrices({}); $('#prows').innerHTML = itemRowsHtml(); if ($('#arows')) closeAccForm();
+  if (storeReady) { try { await settingsDoc.set(settingsPayload()); } catch { toast('Tak dapat simpan. Cuba lagi.'); return; } }
   toast('Semua harga dikosongkan.');
 }
 // Gambar tandatangan: kecilkan, buang latar terang, potong ke dakwat, simpan sebagai PNG.
@@ -1470,7 +1845,7 @@ async function delSign() {
 
 // ---------- PDF ----------
 const L1 = (s) => String(s ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x00-\xFF]/g, '');
-function buildPdf() {
+function buildPdf(inv = false) {
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const s = settings, c = calc(q), W = 210, M = 15, R = W - M, BOT = 276, LH = 4.4;
   const INK = [17, 24, 39], MUT = [75, 85, 99], LINE = [203, 208, 214], HEAD = [241, 243, 245];
@@ -1491,18 +1866,18 @@ function buildPdf() {
   const meta = [s.address, [s.wa && 'Tel: ' + s.wa, s.email && 'Email: ' + s.email].filter(Boolean).join('     '), s.ssm && 'SSM No: ' + s.ssm].filter(Boolean);
   meta.slice(0, 3).forEach((m, i) => doc.text(doc.splitTextToSize(L1(m), R - tx0)[0], tx0, 13.6 + i * 3.6));
   doc.setFillColor(...OAK); doc.rect(0, HH, W, 0.9, 'F');
-  font('bold', 10.5, CREAM); doc.text('QUOTATION', M, HH + 6, { charSpace: 2.2 });
-  font('bold', 10, OAK); right(L1(q.no || ''), R, HH + 6);
+  font('bold', 10.5, CREAM); doc.text(inv ? 'INVOICE' : 'QUOTATION', M, HH + 6, { charSpace: 2.2 });
+  font('bold', 10, OAK); right(L1(inv ? invNo(q.no) : q.no || ''), R, HH + 6);
   let y = HH + 8.4 + 9;
   // pelanggan + no. quotation
   const ty = y;
   font('bold', 10, INK); doc.text('To,', M, y); y += 5;
   font('normal', 10, INK); [q.customer.name, q.customer.area, q.customer.phone && 'Tel: ' + q.customer.phone].filter(Boolean).forEach((t) => { doc.text(L1(t), M, y); y += 4.8; });
-  [['Date:', dmyE(q.date)], ['Valid until:', dmyE(plusDays(q.date, 7))]].forEach(([k, v], i) => {
+  (inv ? [['Invoice date:', dmyE(today())], ['Quotation ref:', q.no || '-']] : [['Date:', dmyE(q.date)], ['Valid until:', dmyE(plusDays(q.date, 7))]]).forEach(([k, v], i) => {
     font('normal', 10, INK); right(L1(v), R, ty + i * 5.5); const vw = doc.getTextWidth(L1(v)); font('bold', 10, INK); right(k, R - vw - 3, ty + i * 5.5); });
   y = Math.max(y, ty + 2 * 5.5) + 4;
   font('normal', 10, INK); doc.text('Dear Sir/Mam,', M, y); y += 7;
-  doc.text('Thank you for your valuable inquiry. We are pleased to quote as below:', M, y); y += 6;
+  doc.text(inv ? 'Thank you for your business. Please find our invoice as below:' : 'Thank you for your valuable inquiry. We are pleased to quote as below:', M, y); y += 6;
   // jadual
   const X = { n: M + 2, d: M + 10, q: M + 112, p: M + 146, t: R - 2 }, DW = 92;
   const head = () => { doc.setFillColor(...HEAD); doc.rect(M, y, R - M, 8, 'F'); doc.setDrawColor(...MUT); doc.setLineWidth(.3); doc.line(M, y, R, y); doc.line(M, y + 8, R, y + 8);
@@ -1532,8 +1907,10 @@ function buildPdf() {
     doc.text('Discount' + (q.disc.mode === 'pct' ? ` (${num(q.disc.value)}%)` : ''), tx + 3, y + 5); right('- ' + money(c.disc), X.t, y + 5); y += 7.5;
   }
   doc.setFillColor(...HEAD); doc.rect(tx, y, R - tx, 9, 'F'); doc.setDrawColor(...MUT); doc.line(tx, y, R, y); doc.line(tx, y + 9, R, y + 9);
-  font('bold', 11, INK); doc.text('GRAND TOTAL', tx + 3, y + 6.2); right(money(c.total), X.t, y + 6.2); y += 17;
-  // jadual bayaran
+  font('bold', 11, INK); doc.text(inv ? 'TOTAL AMOUNT' : 'GRAND TOTAL', tx + 3, y + 6.2); right(money(c.total), X.t, y + 6.2); y += 17;
+  if (inv) { font('normal', 10, INK); need(10); doc.text('Kindly make payment to the account below. Thank you.', M, y); y += 11; }
+  // jadual bayaran (quotation sahaja)
+  if (!inv) {
   need(24); font('bold', 10.5, INK); doc.text('PAYMENT SCHEDULE', M, y); y += 5.5; font('normal', 10, INK);
   PAY().forEach((k, i) => { doc.text(k, M, y); right(money(c.pay[i]), M + 95, y); y += 5; });
   y += 4;
@@ -1543,6 +1920,7 @@ function buildPdf() {
   need(tls.reduce((a, l) => a + l.length * 4.6 + 2.4, 0));
   tls.forEach((ls) => { doc.text(ls, M, y); y += ls.length * 4.6 + 2.4; });
   y += 1; need(6); doc.text(L1(CLOSING), M, y); y += 11;
+  }
   // payment instructions + tandatangan
   const sw = sign ? Math.min(45, 20 * sign.w / sign.h) : 0, sh = sign ? sw * sign.h / sign.w : 14;
   need(Math.max(22, sh + 18));
@@ -1684,13 +2062,14 @@ function setupCard() {
 function renderHome() {
   const newL = leads.filter((l) => (l.status || 'new') === 'new'), hotNew = newL.filter((l) => l.rank === 'hot');
   const sent = quotes.filter((r) => (r.status || 'Draft') === 'Dihantar'), drafts = quotes.filter((r) => (r.status || 'Draft') === 'Draft');
-  const ym = today().slice(0, 7), dealM = quotes.filter((r) => r.status === 'Deal' && String(r.date || '').startsWith(ym));
+  // User (2 Dis 2026, pilihan B): tunjuk jumlah SEMUA deal (bukan ikut bulan tarikh quotation), sama macam Rekod.
+  const dealM = quotes.filter((r) => r.status === 'Deal');
   const sum = (a) => a.reduce((t, r) => t + (r.total || 0), 0);
   const stat = (k, v) => `<div class="stat"><small>${k}</small><b>${esc(v)}</b></div>`;
   const hotList = newL.slice().sort(sortLeads).slice(0, 4);
   const qList = quotes.filter((r) => ['Draft', 'Dihantar'].includes(r.status || 'Draft')).slice(0, 4);
   $('#home').innerHTML = `
-    <div class="stats" style="margin:0">${stat('Draft', drafts.length)}${stat('Jumlah quotation', quotes.length)}${stat('Quotation menunggu', sent.length + ' · ' + rm(sum(sent)))}${stat('Deal bulan ni', dealM.length + ' · ' + rm(sum(dealM)))}</div>
+    <div class="stats" style="margin:0">${stat('Draft', drafts.length)}${stat('Jumlah quotation', quotes.length)}${stat('Quotation menunggu', sent.length + ' · ' + rm(sum(sent)))}${stat('Jumlah deal', dealM.length + ' · ' + rm(sum(dealM)))}</div>
     <div class="quick"><button class="btn primary" data-act="home-new">+ Quotation baru</button><button class="btn" data-act="go" data-id="r">Rekod quotation</button></div>
     <div class="two-col">
       ${setupCard()}
@@ -1704,6 +2083,240 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.act === 'home-new') newOne();
   else if (b.dataset.act === 'go-new-leads') { leadFilter = 'new'; showTab('l', true); }
 });
+
+// ---------- pekerja, kehadiran & gaji (dari app Kerja, masuk app ini 4 Dis 2026) ----------
+const isoAdd = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dShort = (iso) => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? '' : ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1); };
+// Data peribadi user: data/users/<uid>/book/{workers, att, adv, pay}
+//  workers/<id> = {name, rate, ot, meal, active, createdAt}
+//  att/<YYYY-MM-DD> = {rows: {<wid>: {p: 1|0, w: 's'|'k', ot: jam}}, savedAt}
+//  adv/<id> = {wid, date, amount, note}
+//  pay/<YYYY-MM> = {rows: {<wid>: {ov: {days, ot, meal, adv}, paid, paidAt, snap}}}
+// Formula user: hari × gaji harian + jam OT × kadar OT + hari SITE × elaun makan − advance = baki. Advance lebih → bawa ke bulan depan.
+let workers = [], att = {}, advs = [], pays = {}, wCol = null, attCol = null, advCol = null, payCol = null, wLoaded = false;
+let hDate = today(), hDraft = null, hDirty = false, gMonth = today().slice(0, 7), gEdit = '', gForm = null, aForm = null, gDel = '', gPending = false;
+const MON = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+const monLab = (m) => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const monAdd = (m, n) => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + '-' + String(mo + 1).padStart(2, '0'); };
+const dLong = (iso) => { const d = new Date(iso + 'T00:00:00'); return ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][d.getMonth()] + ' ' + d.getFullYear(); };
+const rmS = (n) => 'RM' + (Math.round((n || 0) * 100) / 100).toLocaleString('en-MY', { maximumFractionDigits: 2 });
+const jam = (n) => (n || 0) + 'j';
+const activeW = () => workers.filter((w) => w.active !== false).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+const busyIn = (box) => { const a = document.activeElement; return a && box.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+
+// ----- kehadiran -----
+function hLoad() { const r = att[hDate]?.rows || {}; hDraft = JSON.parse(JSON.stringify(r)); hDirty = false; }
+function hadirToday() { const r = att[today()]?.rows; if (!r) return null; return Object.values(r).filter((x) => x.p === 1).length; }
+function renderHadir() {
+  const box = $('#hadir'); if (!box || tab !== 'k') return;
+  if (busyIn(box)) { gPending = true; return; }
+  if (!wLoaded) { box.innerHTML = `<div class="empty-box">${db === null && checked ? 'Data tak dapat dibuka di sini. Buka link ini di claude.ai selepas login.' : 'Memuatkan…'}</div>`; return; }
+  if (!hDraft) hLoad();
+  const ws = activeW(), t = today(), saved = !!att[hDate];
+  const lab = hDate === t ? 'Hari ni' : hDate === isoAdd(t, -1) ? 'Semalam' : dShort(hDate);
+  const head = `<div class="dnav"><button class="x" data-h="prev" aria-label="Hari sebelum">‹</button><b>${lab}<small>${dLong(hDate)}</small></b><button class="x" data-h="next" aria-label="Hari selepas">›</button></div>
+    <label class="f">Pilih tarikh<input type="date" id="h-date" value="${hDate}"></label>`;
+  if (!ws.length) { box.innerHTML = head + `<div class="empty-box">Belum ada pekerja. Tambah dulu dalam tab Gaji → Pekerja & kadar.<div class="quick" style="justify-content:center;margin-top:10px"><button class="btn primary" data-h="gow">+ Tambah pekerja</button></div></div>`; return; }
+  const rows = ws.map((w) => {
+    const r = hDraft[w.id] || {}, id = esc(w.id), on = r.p === 1, off = r.p === 0;
+    return `<div class="hrow${off ? ' off' : ''}"><div class="hn">${esc(w.name)} <small>${rmS(w.rate)}/hari</small></div>
+      <div class="hctl"><div class="tg"><button type="button" class="${on ? 'on' : ''}" data-h="p" data-id="${id}" data-v="1">Hadir</button><button type="button" class="${off ? 'on no' : ''}" data-h="p" data-id="${id}" data-v="0">Tak</button></div>
+      ${on ? `<div class="tg"><button type="button" class="${r.w !== 'k' ? 'on' : ''}" data-h="w" data-id="${id}" data-v="s">Site</button><button type="button" class="${r.w === 'k' ? 'on' : ''}" data-h="w" data-id="${id}" data-v="k">Kilang</button></div>
+      <div class="ot">OT<button type="button" data-h="ot" data-id="${id}" data-v="-1" aria-label="Kurang OT">−</button><b>${r.ot ? jam(r.ot) : '0'}</b><button type="button" data-h="ot" data-id="${id}" data-v="1" aria-label="Tambah OT">+</button></div>` : ''}</div></div>`;
+  }).join('');
+  const vals = ws.map((w) => hDraft[w.id]).filter(Boolean), hd = vals.filter((r) => r.p === 1);
+  const unmarked = ws.length - vals.length;
+  const sum = `<b>${hd.length}/${ws.length} hadir</b> · ${hd.filter((r) => r.w !== 'k').length} site · ${hd.filter((r) => r.w === 'k').length} kilang · OT ${jam(hd.reduce((s, r) => s + (r.ot || 0), 0))}`;
+  const status = hDirty ? '<span class="dirty">Belum disimpan</span>' : saved ? '<span class="kmut">✓ Disimpan</span>' : '';
+  box.innerHTML = head + `<div class="quick"><button class="btn sm" data-h="all" data-v="s">Semua hadir · Site</button><button class="btn sm" data-h="all" data-v="k">Semua hadir · Kilang</button></div>
+    ${rows}
+    <div class="hsum"><span>${sum}${unmarked ? `<br><small class="kmut">${unmarked} belum ditanda</small>` : ''}</span><span style="display:grid;justify-items:end;gap:4px">${status}<button class="btn primary" data-h="save"${hDirty ? '' : ' disabled'}>Simpan</button></span></div>`;
+}
+async function hSave() {
+  if (!attCol) { toast('Data belum sedia. Cuba lagi.'); return; }
+  const rows = {}; Object.entries(hDraft).forEach(([k, r]) => { if (r && (r.p === 1 || r.p === 0)) rows[k] = r.p === 1 ? { p: 1, w: r.w === 'k' ? 'k' : 's', ot: Math.max(0, num(r.ot)) } : { p: 0 }; });
+  try { await attCol.doc(hDate).set({ rows, savedAt: Date.now() }); att[hDate] = { rows }; hDirty = false; toast(`Kehadiran ${dShort(hDate)} disimpan.`); renderHadir(); }
+  catch { toast('Tak dapat simpan. Cuba lagi.'); }
+}
+$('#hadir').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const h = b.dataset.h, id = b.dataset.id, v = b.dataset.v;
+  if (h === 'prev' || h === 'next') { if (hDirty && !b.dataset.ok) { toast('Ada perubahan belum disimpan. Tekan Simpan dulu, atau tekan sekali lagi untuk tinggalkan.'); b.dataset.ok = '1'; return; } hDate = isoAdd(hDate, h === 'prev' ? -1 : 1); hDraft = null; renderHadir(); return; }
+  if (h === 'gow') { showTab('g'); gForm = { id: '', name: '', rate: '', ot: '', meal: '' }; renderGaji(); return; }
+  if (h === 'save') { hSave(); return; }
+  if (h === 'all') { activeW().forEach((w) => { const r = hDraft[w.id]; hDraft[w.id] = { p: 1, w: v, ot: r?.p === 1 ? r.ot || 0 : 0 }; }); hDirty = true; renderHadir(); return; }
+  const r = hDraft[id] || (hDraft[id] = {});
+  if (h === 'p') { r.p = +v; if (r.p === 1 && !r.w) r.w = 's'; if (r.p === 0) { delete r.w; delete r.ot; } }
+  if (h === 'w') r.w = v;
+  if (h === 'ot') r.ot = Math.max(0, Math.min(16, num(r.ot) + 0.5 * +v));
+  hDirty = true; renderHadir();
+});
+$('#hadir').addEventListener('change', (e) => {
+  if (e.target.id !== 'h-date' || !e.target.value) return;
+  const v = e.target.value; e.target.blur();
+  if (hDirty) toast('Perubahan hari sebelum tak disimpan.');
+  hDate = v; hDraft = null; gPending = false; renderHadir();
+});
+$('#hadir').addEventListener('focusout', () => { if (gPending) setTimeout(() => { if (!busyIn($('#hadir'))) { gPending = false; renderHadir(); } }, 0); });
+
+// ----- kiraan gaji -----
+function autoOf(wid, m) {
+  let days = 0, ot = 0, meal = 0;
+  Object.entries(att).forEach(([d, a]) => { if (!d.startsWith(m)) return; const r = a.rows?.[wid]; if (r?.p === 1) { days++; ot += num(r.ot); if (r.w !== 'k') meal++; } });
+  return { days, ot, meal };
+}
+const firstMonth = () => [...Object.keys(att), ...advs.map((a) => a.date || '')].filter(Boolean).sort()[0]?.slice(0, 7) || gMonth;
+let calcMemo = new Map();
+function gCalc(w, m) {
+  const key = w.id + m; if (calcMemo.has(key)) return calcMemo.get(key);
+  const row = pays[m]?.rows?.[w.id] || {};
+  let res;
+  if (row.paid && row.snap) res = { ...row.snap, paid: true, paidAt: row.paidAt };
+  else {
+    const au = autoOf(w.id, m), ov = row.ov || {};
+    const days = ov.days ?? au.days, ot = ov.ot ?? au.ot, meal = ov.meal ?? au.meal;
+    const advM = advs.filter((a) => a.wid === w.id && (a.date || '').startsWith(m)).reduce((s, a) => s + num(a.amount), 0);
+    const carryIn = m > firstMonth() ? gCalc(w, monAdd(m, -1)).carryOut : 0;
+    const adv = ov.adv ?? advM + carryIn;
+    const rate = num(w.rate), otRate = num(w.ot), mealRate = num(w.meal);
+    const gross = days * rate + ot * otRate + meal * mealRate;
+    res = { days, ot, meal, rate, otRate, mealRate, advM, carryIn, adv, gross, baki: Math.max(0, gross - adv), carryOut: Math.max(0, adv - gross), auto: au, ov: row.ov ? { ...row.ov } : null, paid: false };
+  }
+  calcMemo.set(key, res); return res;
+}
+const inMonth = (w, m) => w.active !== false || pays[m]?.rows?.[w.id] || Object.entries(att).some(([d, a]) => d.startsWith(m) && a.rows?.[w.id]?.p === 1) || advs.some((a) => a.wid === w.id && (a.date || '').startsWith(m));
+async function payRowSet(m, wid, row) {
+  if (!payCol) { toast('Data belum sedia. Cuba lagi.'); return false; }
+  const rows = { ...(pays[m]?.rows || {}) }; if (row) rows[wid] = row; else delete rows[wid];
+  try { await payCol.doc(m).set({ rows, updatedAt: Date.now() }); pays[m] = { rows }; return true; } catch { toast('Tak dapat simpan. Cuba lagi.'); return false; }
+}
+
+// ----- paparan gaji -----
+function gCard(w, c) {
+  const id = esc(w.id);
+  const st = c.paid ? `<span class="pill dah">✓ Dah bayar${c.paidAt ? ' ' + dShort(c.paidAt) : ''}</span>` : `<span class="pill blm">Belum bayar</span>`;
+  if (gEdit === w.id && !c.paid) {
+    const f = (k, lab, v) => `<label class="f">${lab}<input data-gv="${k}" inputmode="decimal" value="${esc(v)}"></label>`;
+    return `<div class="gcard"><div class="gh"><b>${esc(w.name)} · Edit</b><small class="kmut">Auto: ${c.auto.days} hari · ${jam(c.auto.ot)} · ${c.auto.meal} makan</small></div>
+      <div class="kgrid">${f('days', 'Hari kerja', c.days)}${f('ot', 'Jam OT', c.ot)}${f('meal', 'Hari makan (site)', c.meal)}${f('adv', 'Advance ditolak (RM)', c.adv)}</div>
+      <div class="kacts"><button class="btn sm primary" data-g="esave" data-id="${id}">Simpan</button>${c.ov ? `<button class="btn sm" data-g="eauto" data-id="${id}">Guna auto semula</button>` : ''}<button class="btn sm" data-g="ecancel">Batal</button></div></div>`;
+  }
+  const advLab = c.carryIn && !c.ov?.adv ? `Advance (${rmS(c.advM)} + bawa ${rmS(c.carryIn)})` : 'Advance';
+  return `<div class="gcard" id="g-${id}"><div class="gh"><b>${esc(w.name)}</b>${st}</div>
+    <div class="gl"><span>${c.days} hari × ${rmS(c.rate)}</span><span>${rm(c.days * c.rate)}</span><span>OT ${jam(c.ot)} × ${rmS(c.otRate)}</span><span>${rm(c.ot * c.otRate)}</span><span>Makan ${c.meal} hari site × ${rmS(c.mealRate)}</span><span>${rm(c.meal * c.mealRate)}</span>${c.adv ? `<span class="neg">${advLab}</span><span class="neg">− ${rm(c.adv)}</span>` : ''}<span class="bk">Baki dibayar</span><span class="bk">${rm(c.baki)}</span></div>
+    ${c.carryOut ? `<div class="carry">↪ Baki advance ${rm(c.carryOut)} dibawa ke ${monLab(monAdd(gMonth, 1))}</div>` : ''}${c.ov && !c.paid ? '<div class="kmut" style="font-size:12px">✎ Diubah manual</div>' : ''}
+    <div class="kacts">${c.paid ? `<button class="btn sm" data-g="unpaid" data-id="${id}">${gDel === 'u' + w.id ? 'Tekan lagi untuk batal' : '↺ Batal tanda bayar'}</button>` : `<button class="btn sm kgo" data-g="paid" data-id="${id}">✓ Tanda dah bayar</button>`}<button class="btn sm" data-g="slip" data-id="${id}">Slip PDF</button>${c.paid ? '' : `<button class="btn sm" data-g="edit" data-id="${id}">Edit</button>`}</div></div>`;
+}
+function wFormHtml() {
+  const f = gForm, inp = (k, lab, ph) => `<label class="f">${lab}<input id="wf-${k}" ${k === 'name' ? 'autocomplete="off"' : 'inputmode="decimal"'} value="${esc(f[k])}" placeholder="${ph}"></label>`;
+  return `<div class="padd"><div class="kgrid"><div class="kfull">${inp('name', 'Nama', 'cth. Ali')}</div>${inp('rate', 'Gaji harian (RM)', '120')}${inp('ot', 'OT sejam (RM)', '15')}<div class="kfull">${inp('meal', 'Elaun makan sehari di site (RM)', '10')}</div></div>
+    <div class="kacts"><button class="btn sm primary" data-g="wsave">Simpan</button>${f.id ? `<button class="btn sm danger${gDel === 'w' + f.id ? ' confirm' : ''}" data-g="wdel" data-id="${esc(f.id)}">${gDel === 'w' + f.id ? 'Tekan lagi' : 'Buang pekerja'}</button>` : ''}<button class="btn sm" data-g="wcancel">Batal</button></div></div>`;
+}
+function renderGaji() {
+  const box = $('#gaji'); if (!box || tab !== 'g') return;
+  if (busyIn(box)) { gPending = true; return; }
+  gPending = false;
+  if (!wLoaded) { box.innerHTML = `<div class="empty-box">${db === null && checked ? 'Data tak dapat dibuka di sini. Buka link ini di claude.ai selepas login.' : 'Memuatkan…'}</div>`; return; }
+  calcMemo = new Map();
+  const m = gMonth, ws = workers.filter((w) => inMonth(w, m)).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)), cs = ws.map((w) => [w, gCalc(w, m)]);
+  const total = cs.reduce((s, [, c]) => s + c.baki, 0), unpaid = cs.filter(([, c]) => !c.paid), owe = unpaid.reduce((s, [, c]) => s + c.baki, 0);
+  const advList = advs.filter((a) => (a.date || '').startsWith(m)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const wName = (id) => workers.find((w) => w.id === id)?.name || '?';
+  const af = aForm ? `<div class="padd"><div class="kgrid"><label class="f">Tarikh<input type="date" id="af-date" value="${esc(aForm.date)}"></label><label class="f">Jumlah (RM)<input id="af-amt" inputmode="decimal" value="${esc(aForm.amount)}" placeholder="300"></label>
+      <label class="f kfull">Pekerja<select id="af-wid"><option value="">— Pilih pekerja —</option>${activeW().map((w) => `<option value="${esc(w.id)}"${aForm.wid === w.id ? ' selected' : ''}>${esc(w.name)}</option>`).join('')}</select></label>
+      <label class="f kfull">Nota <span class="opt">(pilihan)</span><input id="af-note" value="${esc(aForm.note)}"></label></div>
+      <div class="kacts"><button class="btn sm primary" data-g="asave">Simpan advance</button><button class="btn sm" data-g="acancel">Batal</button></div></div>` : '';
+  box.innerHTML = `<div class="dnav"><button class="x" data-g="mprev" aria-label="Bulan sebelum">‹</button><b>${monLab(m)}<small>Gaji bulanan</small></b><button class="x" data-g="mnext" aria-label="Bulan selepas">›</button></div>
+    ${ws.length ? `<div class="gtot"><small>Belum bayar (${unpaid.length} pekerja)</small><b>${rm(owe)}</b><span>Jumlah gaji ${MON[+m.slice(5) - 1]} ${rm(total)} · ${cs.length - unpaid.length} dah bayar</span></div>` : ''}
+    ${cs.map(([w, c]) => gCard(w, c)).join('') || '<div class="empty-box">Belum ada pekerja. Tambah di bawah dulu.</div>'}
+    <section class="panel"><h2 style="font-size:19px">Advance <small>${monLab(m)}</small>${aForm ? '' : '<button class="btn sm primary" data-g="anew">+ Advance</button>'}</h2>${af}
+      <div class="adv">${advList.map((a) => `<div class="ar"><span>${dShort(a.date)}</span><span>${esc(wName(a.wid))}${a.note ? ' <small class="kmut">· ' + esc(a.note) + '</small>' : ''}</span><span style="display:flex;gap:6px;align-items:center"><b>${rm(num(a.amount))}</b><button class="lnk${gDel === 'a' + a.id ? ' confirm' : ''}" data-g="adel" data-id="${esc(a.id)}">${gDel === 'a' + a.id ? 'Buang?' : '×'}</button></span></div>`).join('') || '<p class="kmut">Tiada advance bulan ni.</p>'}</div></section>
+    <section class="panel"><h2 style="font-size:19px">Pekerja & kadar${gForm && !gForm.id ? '' : '<button class="btn sm primary" data-g="wnew">+ Pekerja</button>'}</h2>
+      ${gForm && !gForm.id ? wFormHtml() : ''}
+      ${activeW().map((w) => gForm?.id === w.id ? `<div class="prw"><b>${esc(w.name)}</b></div>${wFormHtml()}` : `<div class="prw"><b>${esc(w.name)}</b><button class="btn sm" data-g="wedit" data-id="${esc(w.id)}">Edit</button><small>Harian ${rmS(w.rate)} · OT ${rmS(w.ot)}/jam · Makan ${rmS(w.meal)}</small></div>`).join('') || '<p class="kmut">Belum ada pekerja.</p>'}</section>`;
+}
+function twoTap(key) { if (gDel !== key) { gDel = key; renderGaji(); setTimeout(() => { if (gDel === key) { gDel = ''; renderGaji(); } }, 4000); return false; } gDel = ''; return true; }
+$('#gaji').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const g = b.dataset.g, id = b.dataset.id, w = workers.find((x) => x.id === id), m = gMonth;
+  const ae = document.activeElement; if (ae && $('#gaji').contains(ae) && /^(INPUT|SELECT)$/.test(ae.tagName)) ae.blur();
+  const v = (s) => ($(s)?.value || '').trim();
+  if (g === 'mprev' || g === 'mnext') { gMonth = monAdd(m, g === 'mprev' ? -1 : 1); gEdit = ''; renderGaji(); return; }
+  if (g === 'wnew') { gForm = { id: '', name: '', rate: '', ot: '', meal: '' }; renderGaji(); return; }
+  if (g === 'wedit' && w) { gForm = { id: w.id, name: w.name, rate: w.rate, ot: w.ot, meal: w.meal }; renderGaji(); return; }
+  if (g === 'wcancel') { gForm = null; renderGaji(); return; }
+  if (g === 'wsave') {
+    const name = v('#wf-name'); if (!name) { toast('Isi nama pekerja.'); return; }
+    const doc = { name: name.slice(0, 60), rate: num(v('#wf-rate')), ot: num(v('#wf-ot')), meal: num(v('#wf-meal')) };
+    if (!wCol) { toast('Data belum sedia. Cuba lagi.'); return; }
+    try {
+      if (gForm.id) { await wCol.doc(gForm.id).update(doc); Object.assign(workers.find((x) => x.id === gForm.id) || {}, doc); toast(`${doc.name} dikemas kini. Gaji yang belum dibayar ikut kadar baru.`); }
+      else { const nid = 'w' + Date.now().toString(36) + rid().slice(0, 3), d2 = { ...doc, active: true, createdAt: Date.now() }; await wCol.doc(nid).set(d2); if (!workers.some((x) => x.id === nid)) workers.push({ id: nid, ...d2 }); toast(`${doc.name} ditambah.`); }
+      gForm = null; renderGaji();
+    } catch { toast('Tak dapat simpan. Cuba lagi.'); }
+    return;
+  }
+  if (g === 'wdel') { if (!twoTap('w' + id)) return; try { await wCol.doc(id).update({ active: false }); if (w) w.active = false; gForm = null; toast(`${w?.name || 'Pekerja'} dibuang dari senarai. Rekod gaji lama kekal.`); } catch { toast('Tak dapat buang. Cuba lagi.'); } renderGaji(); return; }
+  if (g === 'anew') { aForm = { date: today().startsWith(m) ? today() : m + '-01', wid: '', amount: '', note: '' }; renderGaji(); return; }
+  if (g === 'acancel') { aForm = null; renderGaji(); return; }
+  if (g === 'asave') {
+    const wid = v('#af-wid'), amount = num(v('#af-amt')), date = v('#af-date');
+    if (!wid) { toast('Pilih pekerja.'); return; } if (amount <= 0) { toast('Isi jumlah advance.'); return; } if (!date) { toast('Pilih tarikh.'); return; }
+    const nid = 'a' + Date.now().toString(36) + rid().slice(0, 3), doc = { wid, amount, date, note: v('#af-note').slice(0, 80), createdAt: Date.now() };
+    try { await advCol.doc(nid).set(doc); if (!advs.some((x) => x.id === nid)) advs.push({ id: nid, ...doc }); aForm = null; gMonth = date.slice(0, 7); toast(`Advance ${rm(amount)} untuk ${workers.find((x) => x.id === wid)?.name || ''} disimpan.`); renderGaji(); } catch { toast('Tak dapat simpan. Cuba lagi.'); }
+    return;
+  }
+  if (g === 'adel') { if (!twoTap('a' + id)) return; try { await advCol.doc(id).delete(); advs = advs.filter((x) => x.id !== id); toast('Advance dibuang.'); } catch { toast('Tak dapat buang. Cuba lagi.'); } renderGaji(); return; }
+  if (!w) return;
+  calcMemo = new Map(); const c = gCalc(w, m);
+  if (g === 'edit') { gEdit = id; renderGaji(); return; }
+  if (g === 'ecancel') { gEdit = ''; renderGaji(); return; }
+  if (g === 'esave') {
+    const card = b.closest('.gcard'), gv = (k) => card.querySelector(`[data-gv="${k}"]`)?.value.trim();
+    const ov = {}; [['days', 'days'], ['ot', 'ot'], ['meal', 'meal']].forEach(([k]) => { const x = gv(k); if (x !== '' && num(x) !== c.auto[k]) ov[k] = Math.max(0, num(x)); });
+    const ax = gv('adv'); if (ax !== '' && Math.abs(num(ax) - (c.advM + c.carryIn)) > 0.001) ov.adv = Math.max(0, num(ax));
+    const row = { ...(pays[m]?.rows?.[id] || {}) }; if (Object.keys(ov).length) row.ov = ov; else delete row.ov;
+    if (await payRowSet(m, id, Object.keys(row).length ? row : null)) { gEdit = ''; toast(`Gaji ${w.name} dikemas kini.`); }
+    renderGaji(); return;
+  }
+  if (g === 'eauto') { const row = { ...(pays[m]?.rows?.[id] || {}) }; delete row.ov; if (await payRowSet(m, id, Object.keys(row).length ? row : null)) { gEdit = ''; toast('Guna kiraan auto dari kehadiran.'); } renderGaji(); return; }
+  if (g === 'paid') { const { paid, paidAt, auto, ...snap } = c; if (await payRowSet(m, id, { ...(pays[m]?.rows?.[id] || {}), paid: true, paidAt: today(), snap })) toast(`${w.name}: ${rm(c.baki)} ditanda dah bayar.`); renderGaji(); return; }
+  if (g === 'unpaid') { if (!twoTap('u' + id)) return; const row = { ...(pays[m]?.rows?.[id] || {}) }; delete row.paid; delete row.paidAt; delete row.snap; if (await payRowSet(m, id, Object.keys(row).length ? row : null)) toast('Tanda bayar dibatalkan.'); renderGaji(); return; }
+  if (g === 'slip') { slipPdf(w, c, m); return; }
+});
+$('#gaji').addEventListener('input', (e) => { const t = e.target; if (t.id?.startsWith('wf-') && gForm) gForm[t.id.slice(3)] = t.value; if (t.id?.startsWith('af-') && aForm) aForm[{ 'af-date': 'date', 'af-amt': 'amount', 'af-wid': 'wid', 'af-note': 'note' }[t.id]] = t.value; });
+$('#gaji').addEventListener('change', (e) => { const t = e.target; if (t.id === 'af-wid' && aForm) { aForm.wid = t.value; t.blur(); } if (t.id === 'af-date' && aForm) aForm.date = t.value; });
+$('#gaji').addEventListener('focusout', () => { if (gPending) setTimeout(() => { if (!busyIn($('#gaji'))) renderGaji(); }, 0); });
+
+// ----- slip gaji PDF (rekod peribadi user) -----
+async function slipPdf(w, c, m) {
+  if (!window.jspdf) { toast('PDF belum sedia. Cuba lagi sekejap.'); return; }
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a5' }), W = 148;
+  doc.setFillColor(18, 61, 36); doc.rect(0, 0, W, 26, 'F');
+  if (logo) { try { doc.addImage(logo.g, 'JPEG', 8, 4, 18, 18); } catch {} }
+  const sx = logo ? 30 : 10;
+  doc.setTextColor(246, 238, 220); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text((String(settings.biz || '').trim() || 'Slip gaji').toUpperCase().slice(0, 40), sx, 12);
+  doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('SLIP GAJI  ·  ' + monLab(m), sx, 19);
+  doc.setDrawColor(217, 165, 91); doc.setLineWidth(1); doc.line(0, 26.5, W, 26.5);
+  doc.setTextColor(22, 32, 26); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text('Nama: ' + w.name, 10, 38);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text('Dicetak ' + dLong(today()), 10, 44);
+  const R = (y, a, b, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(a, 10, y); doc.text(b, W - 10, y, { align: 'right' }); };
+  const money = (n) => 'RM ' + (n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let y = 56; doc.setFontSize(10.5);
+  R(y, `Gaji harian: ${c.days} hari x ${money(c.rate)}`, money(c.days * c.rate)); y += 8;
+  R(y, `OT: ${c.ot} jam x ${money(c.otRate)}`, money(c.ot * c.otRate)); y += 8;
+  R(y, `Elaun makan: ${c.meal} hari site x ${money(c.mealRate)}`, money(c.meal * c.mealRate)); y += 8;
+  doc.setDrawColor(200); doc.setLineWidth(0.3); doc.line(10, y - 3, W - 10, y - 3); y += 3;
+  R(y, 'Jumlah kasar', money(c.gross), true); y += 8;
+  R(y, 'Tolak advance' + (c.carryIn ? ` (termasuk bawa ${money(c.carryIn)})` : ''), '- ' + money(c.adv)); y += 6;
+  doc.setFillColor(241, 243, 245); doc.rect(8, y, W - 16, 11, 'F'); doc.setFontSize(12); R(y + 7.5, 'BAKI DIBAYAR', money(c.baki), true); y += 20;
+  doc.setFontSize(9.5);
+  if (c.carryOut) { doc.text(`Baki advance ${money(c.carryOut)} dibawa ke ${monLab(monAdd(m, 1))}.`, 10, y); y += 7; }
+  doc.text(c.paid ? `Status: Dah bayar${c.paidAt ? ' (' + dLong(c.paidAt) + ')' : ''}` : 'Status: Belum bayar', 10, y);
+  const blob = doc.output('blob'), name = `Slip-Gaji-${w.name.replace(/[^\w-]+/g, '-')}-${m}.pdf`;
+  try { if (dl) await dl.save({ filename: name, data: blob }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); } toast('Slip ' + w.name + ' sedia.'); }
+  catch (e) { if (e?.code !== 'declined') toast('Slip tak dapat disimpan. Cuba lagi.'); }
+}
 
 // ---------- simpanan dalam phone (pilot v2) ----------
 // Semua data disimpan dalam browser phone ini sahaja (localStorage). Tiada server.
@@ -1777,6 +2390,29 @@ quotesCol.onSnapshot((snap) => {
   if (tab === 'r') renderRecords();
   if (tab === 'h') renderHome();
 });
+// pekerja, kehadiran, advance, gaji (4 Dis 2026): koleksi ringkas dalam phone, ikut bentuk db app peribadi
+const lsCol = (name) => {
+  const subs = [], all = () => LS.get(name) || {}, cl = (x) => JSON.parse(JSON.stringify(x));
+  const emit = () => { const snap = { docs: Object.entries(all()).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach((f) => f(snap)); };
+  const put = (a) => { LS.set(name, a); setTimeout(emit, 0); };
+  return {
+    doc: (id) => ({
+      id,
+      set: async (v) => { const a = all(); a[id] = cl(v); put(a); },
+      update: async (o) => { const a = all(); a[id] = { ...(a[id] || {}), ...cl(o) }; put(a); },
+      delete: async () => { const a = all(); delete a[id]; put(a); },
+    }),
+    onSnapshot: (f) => { subs.push(f); emit(); return () => {}; },
+  };
+};
+{
+  const reGaji = () => { if (tab === 'g') renderGaji(); };
+  wCol = lsCol('g-workers'); attCol = lsCol('g-att'); advCol = lsCol('g-adv'); payCol = lsCol('g-pay');
+  wCol.onSnapshot((snap) => { workers = snap.docs.map((d) => ({ id: d.id, ...d.data() })); wLoaded = true; reGaji(); if (tab === 'k') renderHadir(); });
+  attCol.onSnapshot((snap) => { att = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); reGaji(); if (tab === 'k' && !hDirty) { hDraft = null; renderHadir(); } });
+  advCol.onSnapshot((snap) => { advs = snap.docs.map((d) => ({ id: d.id, ...d.data() })); reGaji(); });
+  payCol.onSnapshot((snap) => { pays = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); reGaji(); });
+}
 
 // ---------- kod aktivasi (pilot v2) ----------
 // Kod: NAMA-YYMMDD-TANDATANGAN. YYMMDD = hari terakhir boleh guna (15 Dis 2026).
