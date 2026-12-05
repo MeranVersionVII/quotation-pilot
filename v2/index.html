@@ -1698,7 +1698,9 @@ async function backupData() {
   let data;
   try {
     const [sn, sg, lg] = await Promise.all([settingsDoc.get(), signDoc.get().catch(() => null), logoDoc.get().catch(() => null)]);
-    data = { app: 'quotation-backup', v: 1, at: new Date().toISOString(), settings: sn.exists ? sn.data() : null, sign: sg?.exists ? sg.data() : null, logo: lg?.exists ? lg.data() : null, quotes: quotes.map((r) => ({ ...r })) };
+    data = { app: 'quotation-backup', v: 1, at: new Date().toISOString(), settings: sn.exists ? sn.data() : null, sign: sg?.exists ? sg.data() : null, logo: lg?.exists ? lg.data() : null, quotes: quotes.map((r) => ({ ...r })),
+      // Hadir/Gaji (5 Dis 2026): pekerja, kehadiran ikut tarikh, advance, gaji dibayar ikut bulan
+      gaji: wLoaded ? { workers: workers.map((r) => ({ ...r })), att: { ...att }, advs: advs.map((r) => ({ ...r })), pays: { ...pays } } : null };
   } catch { toast('Tak dapat baca rekod. Cuba lagi.'); return; }
   const text = JSON.stringify(data), name = `Backup Quotation ${today()}`;
   try { await dl.save({ filename: name + '.json', data: new Blob([text], { type: 'application/json' }) }); }
@@ -1706,7 +1708,7 @@ async function backupData() {
     if (e?.code === 'declined') return;
     try { await dl.save({ filename: name + '.txt', data: new Blob([text], { type: 'text/plain' }) }); } catch (e2) { if (e2?.code !== 'declined') toast('Backup tak berjaya. Cuba lagi.'); return; }
   }
-  toast(`Backup siap: ${data.quotes.length} quotation. Simpan fail ni elok-elok.`);
+  toast(`Backup siap: ${data.quotes.length} quotation${data.gaji ? `, ${data.gaji.workers.length} pekerja` : ''}. Simpan fail ni elok-elok.`);
 }
 let impData = null;
 async function readImport(file) {
@@ -1716,7 +1718,7 @@ async function readImport(file) {
     if (d?.app !== 'quotation-backup' || !Array.isArray(d.quotes)) throw new Error('bukan backup');
     impData = d;
     const pays = d.quotes.reduce((a, r) => a + (r.pay || []).length, 0);
-    $('#impbox').innerHTML = `<div class="padd"><b>Backup ${esc(String(d.at || '').slice(0, 10))}</b><span class="pnote" style="margin:0">${d.quotes.length} quotation · ${pays} bayaran · ${d.settings ? 'harga & tetapan' : 'tiada tetapan'} · ${d.logo ? 'logo' : 'tiada logo'} · ${d.sign ? 'tandatangan' : 'tiada tandatangan'}.<br>Quotation dengan nombor sama akan diganti. Quotation lain dalam app ni kekal.</span>
+    $('#impbox').innerHTML = `<div class="padd"><b>Backup ${esc(String(d.at || '').slice(0, 10))}</b><span class="pnote" style="margin:0">${d.quotes.length} quotation · ${pays} bayaran · ${d.settings ? 'harga & tetapan' : 'tiada tetapan'} · ${d.logo ? 'logo' : 'tiada logo'} · ${d.sign ? 'tandatangan' : 'tiada tandatangan'} · ${d.gaji ? `${(d.gaji.workers || []).length} pekerja & rekod gaji` : 'tiada data gaji'}.<br>Quotation dengan nombor sama akan diganti. Quotation lain dalam app ni kekal.</span>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="imp-go">Sahkan import</button><button class="btn" data-act="imp-cancel">Batal</button></div></div>`;
   } catch { impData = null; toast('Fail ni bukan backup yang sah'); }
 }
@@ -1732,6 +1734,13 @@ async function runImport() {
       const { id, ...rest } = r; if (!id) continue;
       rest.pay = (rest.pay || []).map((p) => p.proof?.id && ASSET_MAP[p.proof.id] ? { ...p, proof: { ...p.proof, id: ASSET_MAP[p.proof.id] } } : p);
       await quotesCol.doc(id).set(rest); n++;
+    }
+    const G = d.gaji;
+    if (G && wCol && attCol && advCol && payCol) {
+      for (const { id, ...r } of G.workers || []) if (id) await wCol.doc(id).set(r);
+      for (const [k, v] of Object.entries(G.att || {})) await attCol.doc(k).set(v);
+      for (const { id, ...r } of G.advs || []) if (id) await advCol.doc(id).set(r);
+      for (const [k, v] of Object.entries(G.pays || {})) await payCol.doc(k).set(v);
     }
     applySettingsDoc(d.settings || {}); applySignLogo(d.sign, d.logo);
     impData = null; $('#impbox').innerHTML = ''; renderSettings(); renderEditor(); refresh(); hdLogo();
